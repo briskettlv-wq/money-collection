@@ -2,256 +2,1522 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
   <title>מעקב גבייה חכם</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-dark: #16a34a;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --info: #38bdf8;
-      --border: #334155;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #0f172a;
+      --navy-light: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --green: #16a34a;
+      --green-soft: #f0fdf4;
+      --radius: 16px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
-      padding-bottom: 80px;
+      padding-bottom: 84px;
+      -webkit-tap-highlight-color: transparent;
     }
-    .container { max-width: 960px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 1.5rem; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
 
-    .alert-banner {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(239, 68, 68, 0.16));
-      border: 1px solid var(--warn);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+    .top-bar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .top-row {
+      max-width: 960px;
+      margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
     }
-    .alert-banner strong { color: #fde68a; }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
+    .app-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
     }
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
+
+    .app-sub {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .date-pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
       border-radius: 12px;
-      padding: 12px;
-    }
-    .stat-label { color: var(--muted); font-size: 0.8rem; }
-    .stat-val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-
-    .toolbar {
+      padding: 6px 10px;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    .date-pill span {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+
+    .date-pill input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .quick-actions {
+      max-width: 960px;
+      margin: 14px auto 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .q-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .q-btn.accent {
+      background: var(--primary);
+      border-color: #60a5fa;
+    }
+
+    .q-btn:active { transform: scale(0.98); }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
-    button, .btn {
-      background: var(--card);
-      color: var(--text);
+
+    .kpi {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .kpi-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .kpi.due .kpi-num { color: var(--red); }
+    .kpi.wait .kpi-num { color: var(--amber); }
+    .kpi.paid .kpi-num { color: var(--green); }
+
+    .filter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+    }
+    .card.st-due::before { background: var(--red); }
+    .card.st-waiting::before { background: var(--amber); }
+    .card.st-paid::before { background: var(--green); }
+    .card.st-paid { opacity: 0.85; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .c-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .c-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .pill-month { background: #f1f5f9; color: #334155; }
+    .pill-due { background: var(--red-soft); color: var(--red); }
+    .pill-wait { background: var(--amber-soft); color: var(--amber); }
+    .pill-paid { background: var(--green-soft); color: var(--green); }
+
+    .term-chip {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .c-note {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #475569;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .steps-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 6px;
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .step-btn.on {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: var(--green);
+    }
+
+    .proof-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .proof-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .proof-select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+
+    .proof-upload-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #93c5fd;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      text-decoration: none;
+      gap: 4px;
     }
-    button:hover, .btn:hover { border-color: var(--info); }
-    button.primary { background: var(--accent); color: #052e16; border: none; font-weight: 700; }
-    button.primary:hover { background: var(--accent-dark); color: #fff; }
-    button.warn { border-color: var(--warn); color: #fde68a; }
-    button.danger { border-color: var(--danger); color: #fecaca; }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
-    textarea { min-height: 64px; resize: vertical; }
-
-    .tabs {
+    .proof-preview {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .tab.active { background: var(--info); color: #082f49; border-color: var(--info); font-weight: 700; }
-
-    .debt-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
       align-items: center;
+      gap: 8px;
     }
-    .debt-item.cash-item { border-right: 4px solid var(--accent); }
-    .debt-item.net90-item { border-right: 4px solid var(--info); }
-    .debt-item.overdue { border-color: var(--danger); }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
+    .proof-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .proof-del {
+      border: none;
+      background: var(--red-soft);
+      color: var(--red);
+      border-radius: 6px;
+      padding: 4px 7px;
       font-size: 0.75rem;
       font-weight: 700;
-      margin-left: 6px;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .badge-cash { background: rgba(34, 197, 94, 0.2); color: #86efac; }
-    .badge-net90 { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .badge-overdue { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-    .badge-paid { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
 
-    .meta { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
-    .amount { font-size: 1.15rem; font-weight: 800; }
-    .thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
-    .status-log { font-size: 0.85rem; color: var(--info); margin-top: 8px; min-height: 20px; }
-    .hidden { display: none; }
+    .card-foot {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .phone-box {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .wa-btn {
+      background: #22c55e;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: 1px solid #fecaca;
+      color: var(--red);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .utility-bar {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .u-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .u-btn.excel-export {
+      background: var(--green-soft);
+      border-color: #86efac;
+      color: var(--green);
+    }
+
+    .u-btn.danger { color: var(--red); border-color: #fecaca; }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    @media (min-width: 640px) {
+      .overlay { align-items: center; padding: 16px; }
+    }
+
+    .overlay.open { display: flex; }
+
+    .sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 700px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+
+    @media (min-width: 640px) {
+      .sheet { border-radius: 20px; }
+    }
+
+    .sheet h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .sheet p {
+      margin: 0 0 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .ocr-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    .ocr-table th {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ocr-table td {
+      padding: 4px;
+    }
+
+    .ocr-table input {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .row-remove {
+      background: var(--red-soft);
+      color: var(--red);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn-cancel {
+      background: #f1f5f9;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0f172a;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>מעקב גבייה חכם</h1>
-    <div class="subtitle">תנאי תשלום קבועים ללקוח (מזומן / שוטף + 90), התראות ב-1 לחודש, OCR וייצוא אקסל עם תמונות</div>
 
-    <div id="monthlyAlertBanner" class="alert-banner hidden">
+  <div class="top-bar">
+    <div class="top-row">
       <div>
-        <strong id="alertTitle">התראת גבייה:</strong>
-        <span id="alertText"></span>
+        <h1 class="app-title">מעקב גבייה חכם</h1>
+        <div class="app-sub" id="statusLine">מוכן • תומך בוואטסאפ, סריקת תמונה וצילום שיקים</div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="warn" onclick="requestSystemNotification()">הפעל התראת נייד</button>
-        <button onclick="downloadMonthlyCalendarICS()">הוסף תזכורת 1 לחודש ליומן</button>
-      </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat-card">
-        <div class="stat-label">יתרת גבייה פתוחה</div>
-        <div class="stat-val" id="statOpenTotal">₪0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">לקוחות מזומן (ראשונים)</div>
-        <div class="stat-val" id="statCashCount">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">לקוחות שוטף + 90</div>
-        <div class="stat-val" id="statNet90Count">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">מועד פירעון שהגיע / באיחור</div>
-        <div class="stat-val" id="statOverdueCount">0</div>
+      <div class="date-pill">
+        <span>תאריך התראות</span>
+        <input type="date" id="simDateInput" onchange="onDateChange()" />
       </div>
     </div>
 
-    <div class="toolbar">
-      <button class="primary" onclick="toggleForm()">+ הוספת רשומה</button>
-      <button onclick="document.getElementById('ocrInput').click()">📷 סריקת תמונה (OCR)</button>
-      <button onclick="document.getElementById('excelImportInput').click()">📥 ייבוא אקסל / CSV</button>
-      <button onclick="exportToExcelWithImages()">📊 ייצוא אקסל עם תמונות</button>
-      <button onclick="downloadMonthlyCalendarICS()">📅 תזכורת 1 לחודש ליומן</button>
-      <button class="warn" onclick="requestSystemNotification()">🔔 התראות נייד</button>
+    <div class="quick-actions">
+      <label class="q-btn accent" for="imgInput">
+        <span>סריקת תמונה (OCR)</span>
+      </label>
+      <input type="file" id="imgInput" accept="image/*" hidden />
+
+      <label class="q-btn" for="xlsInput">
+        <span>ייבוא אקסל / CSV</span>
+      </label>
+      <input type="file" id="xlsInput" accept=".xlsx,.xls,.csv" hidden />
+
+      <button class="q-btn" onclick="openAddModal()">
+        <span>+ הוספה ידנית</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="kpi-strip">
+      <div class="kpi due">
+        <div class="kpi-num" id="kpiDue">0</div>
+        <div class="kpi-lbl">דורש גבייה עכשיו</div>
+      </div>
+      <div class="kpi wait">
+        <div class="kpi-num" id="kpiWait">0</div>
+        <div class="kpi-lbl">בהמתנה למועד</div>
+      </div>
+      <div class="kpi paid">
+        <div class="kpi-num" id="kpiPaid">0</div>
+        <div class="kpi-lbl">שולם</div>
+      </div>
     </div>
 
-    <input type="file" id="ocrInput" accept="image/*" capture="environment" class="hidden" onchange="handleOcrFile(this.files[0])" />
-    <input type="file" id="excelImportInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(this.files[0])" />
-    <input type="file" id="docImageInput" accept="image/*" capture="environment" class="hidden" onchange="handleAttachedImage(this.files[0])" />
-
-    <div id="formPanel" class="panel hidden">
-      <h3 style="margin-top:0">הוספה / עריכת רשומת גבייה</h3>
-      <div class="form-grid">
-        <div>
-          <label>שם לקוח</label>
-          <input type="text" id="customerName" placeholder="למשל: אלקטרו סנטר" oninput="onCustomerNameInput()" />
-        </div>
-        <div>
-          <label>תנאי תשלום קבוע ללקוח</label>
-          <select id="paymentTerms" onchange="onTermsChange()">
-            <option value="cash">מזומן</option>
-            <option value="net90">שוטף + 90</option>
-          </select>
-        </div>
-        <div>
-          <label>סכום (₪)</label>
-          <input type="number" id="amount" step="0.01" placeholder="0.00" />
-        </div>
-        <div>
-          <label>תאריך מסמך / חיוב</label>
-          <input type="date" id="issueDate" onchange="recalculateDueDatePreview()" />
-        </div>
-        <div>
-          <label>תאריך יעד לפירעון (מחושב אוטומטית)</label>
-          <input type="date" id="dueDate" />
-        </div>
-        <div>
-          <label>תמונת מסמך / שיק</label>
-          <button type="button" style="width:100%" onclick="document.getElementById('docImageInput').click()">📎 צרף / צלם תמונה</button>
-        </div>
+    <div class="filter-row">
+      <div class="segmented">
+        <button class="seg-btn active" data-tab="due" onclick="setTab('due')">לגבייה</button>
+        <button class="seg-btn" data-tab="waiting" onclick="setTab('waiting')">בהמתנה</button>
+        <button class="seg-btn" data-tab="paid" onclick="setTab('paid')">שולם</button>
+        <button class="seg-btn" data-tab="all" onclick="setTab('all')">הכל</button>
       </div>
-      <div style="margin-top:10px">
-        <label>הערות / פרטי מסמך</label>
-        <textarea id="notes" placeholder="מספר חשבונית / שיק / הערות גבייה..."></textarea>
-      </div>
-      <div id="previewImgWrap" style="margin-top:8px" class="hidden">
-        <img id="previewImg" class="thumb" alt="תצוגה מקדימה" />
-        <button type="button" class="danger" onclick="clearAttachedImage()">הסר תמונה</button>
-      </div>
-      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="primary" onclick="saveDebtRecord()">שמור רשומה ותנאי לקוח</button>
-        <button onclick="toggleForm(false)">ביטול</button>
-      </div>
-      <div id="statusLog" class="status-log"></div>
+      <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, חודש, אמצעי תשלום או הערה..." oninput="render()" />
     </div>
 
-    <div class="panel">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
-        <div class="tabs" style="margin-bottom:0">
-          <button class="tab active" id="tab-all" onclick="setFilter('all')">הכול (מזומן ואז שוטף)</button>
-          <button class="tab" id="tab-cash" onclick="setFilter('cash')">מזומן</
+    <div class="list" id="cardsList"></div>
+
+    <div class="utility-bar">
+      <button class="u-btn excel-export" onclick="exportExcelWithImages()">ייצוא אקסל עם תמונות (.xlsx)</button>
+      <button class="u-btn" onclick="exportBackup()">גיבוי נתונים</button>
+      <label class="u-btn" for="jsonInput">שחזור גיבוי</label>
+      <input type="file" id="jsonInput" accept=".json" hidden />
+      <button class="u-btn danger" onclick="cleanReset()">איפוס נקי לשכפול</button>
+    </div>
+  </div>
+
+  <!-- חלון ניתוח טבלה מתמונה (OCR) -->
+  <div class="overlay" id="ocrOverlay">
+    <div class="sheet">
+      <h2>ניתוח טבלה מהתמונה</h2>
+      <p>המערכת חילצה את השורות מהתמונה. בדוק או תקן תאים לפני ההוספה:</p>
+      <table class="ocr-table">
+        <thead>
+          <tr>
+            <th>שם לקוח</th>
+            <th>חודש / סכום</th>
+            <th>הערות</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ocrTbody"></tbody>
+      </table>
+      <button class="u-btn" onclick="addOcrRow('', '', '')" style="margin-bottom:10px;">+ הוסף שורה</button>
+
+      <div class="field">
+        <label>תנאי תשלום ברירת מחדל ללקוחות חדשים</label>
+        <select id="ocrTermSelect">
+          <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
+          <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
+        </select>
+      </div>
+
+      <div class="sheet-actions">
+        <button class="btn-cancel" onclick="closeModal('ocrOverlay')">ביטול</button>
+        <button class="btn-save" onclick="confirmOcrRows()">הוסף לרשימה ללא כפילויות</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון מיפוי אקסל -->
+  <div class="overlay" id="xlsOverlay">
+    <div class="sheet">
+      <h2>התאמת עמודות מהאקסל</h2>
+      <div class="field">
+        <label>עמודת שם לקוח</label>
+        <select id="mapClient"></select>
+      </div>
+      <div class="field">
+        <label>עמודת חודש</label>
+        <select id="mapMonth"></select>
+      </div>
+      <div class="field">
+        <label>עמודת הערות</label>
+        <select id="mapNotes"></select>
+      </div>
+      <div class="field">
+        <label>תנאי תשלום ברירת מחדל</label>
+        <select id="mapTerm">
+          <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
+          <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
+        </select>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-cancel" onclick="closeModal('xlsOverlay')">ביטול</button>
+        <button class="btn-save" onclick="confirmExcelImport()">ייבא ללא כפילויות</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון הוספה ידנית -->
+  <div class="overlay" id="addOverlay">
+    <div class="sheet">
+      <h2>הוספת רשומת גבייה</h2>
+      <div class="field">
+        <label>שם לקוח</label>
+        <input type="text" id="addClient" placeholder="לדוגמה: פלסטיק שופ" />
+      </div>
+      <div class="field">
+        <label>חודש (או סכום חריג)</label>
+        <input type="text" id="addMonth" placeholder="לדוגמה: אוגוסט" />
+      </div>
+      <div class="field">
+        <label>הערה (אופציונלי)</label>
+        <input type="text" id="addNote" placeholder="לדוגמה: ה. בנקאית בתחילת דצמבר" />
+      </div>
+      <div class="field">
+        <label>תנאי תשלום</label>
+        <select id="addTerm">
+          <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
+          <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
+        </select>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-cancel" onclick="closeModal('addOverlay')">ביטול</button>
+        <button class="btn-save" onclick="confirmManualAdd()">שמור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון הגדלת צילום שיק / אסמכתא -->
+  <div class="overlay" id="imgPreviewOverlay" onclick="closeModal('imgPreviewOverlay')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <h2 id="previewTitle">צילום אסמכתא</h2>
+      <img id="previewFullImg" class="lightbox-img" alt="אסמכתת תשלום" />
+      <div class="sheet-actions">
+        <button class="btn-save" onclick="closeModal('imgPreviewOverlay')">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DB_KEY = 'smart_debt_tracker_v3';
+
+    const MONTHS_MAP = {
+      'ינואר': 1, 'פברואר': 2, 'מרץ': 3, 'מרס': 3,
+      'אפריל': 4, 'מאי': 5, 'יוני': 6,
+      'יולי': 7, 'אוגוסט': 8, 'ספטמבר': 9,
+      'אוקטובר': 10, 'נובמבר': 11, 'דצמבר': 12
+    };
+
+    const MONTHS_REV = {
+      1: 'ינואר', 2: 'פברואר', 3: 'מרץ', 4: 'אפריל',
+      5: 'מאי', 6: 'יוני', 7: 'יולי', 8: 'אוגוסט',
+      9: 'ספטמבר', 10: 'אוקטובר', 11: 'נובמבר', 12: 'דצמבר'
+    };
+
+    const STEPS = [
+      { k: 'msgSent', t: 'נשלחה הודעה' },
+      { k: 'called', t: 'שיחת תזכורת' },
+      { k: 'promised', t: 'הובטח תשלום' },
+      { k: 'paid', t: 'שולם' }
+    ];
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let db = {
+      simDate: todayIso(),
+      tab: 'due',
+      profiles: {},
+      items: []
+    };
+
+    let xlsHeaders = [];
+    let xlsRows = [];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function saveDb() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      } catch (e) {
+        alert('זיכרון הדפדפן התמלא מתמונות. מומלץ לייצא אקסל ולגבות נתונים.');
+      }
+    }
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db = {
+            simDate: parsed.simDate || todayIso(),
+            tab: parsed.tab || 'due',
+            profiles: parsed.profiles || {},
+            items: parsed.items || []
+          };
+        } else {
+          db = {
+            simDate: todayIso(),
+            tab: 'due',
+            profiles: {},
+            items: []
+          };
+        }
+      } catch (e) {
+        db = {
+          simDate: todayIso(),
+          tab: 'due',
+          profiles: {},
+          items: []
+        };
+      }
+      document.getElementById('simDateInput').value = db.simDate;
+    }
+
+    function parseMonth(raw, refIso) {
+      const clean = String(raw || '').trim();
+      const ref = new Date((refIso || todayIso()) + 'T00:00:00');
+      const refY = ref.getFullYear();
+
+      for (const [mName, mNum] of Object.entries(MONTHS_MAP)) {
+        if (clean.includes(mName)) {
+          let y = refY;
+          if (mNum > ref.getMonth() + 2) y = refY - 1;
+          return {
+            valid: true,
+            y,
+            m: mNum,
+            key: `${y}-${String(mNum).padStart(2, '0')}`,
+            label: `${mName} ${y}`
+          };
+        }
+      }
+      return {
+        valid: false,
+        key: `RAW:${clean || 'NA'}`,
+        label: clean || 'ללא חודש'
+      };
+    }
+
+    function calcAlert(rawMonth, term, refIso) {
+      const p = parseMonth(rawMonth, refIso);
+      if (!p.valid) return '1970-01-01';
+      const add = term === 'NET90' ? 3 : 1;
+      const total = (p.y * 12 + (p.m - 1)) + add;
+      const ty = Math.floor(total / 12);
+      const tm = (total % 12) + 1;
+      return `${ty}-${String(tm).padStart(2, '0')}-01`;
+    }
+
+    function fmtIl(iso) {
+      if (!iso || iso === '1970-01-01') return 'מיידי';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function makeItem(client, rawMonth, notes) {
+      const prof = db.profiles[client] || { term: 'CASH', phone: '' };
+      const p = parseMonth(rawMonth, db.simDate);
+      return {
+        id: `${client.trim()}__${p.key}`,
+        client: client.trim(),
+        rawMonth: String(rawMonth || '').trim(),
+        displayMonth: p.label,
+        alertDate: calcAlert(rawMonth, prof.term, db.simDate),
+        notes: String(notes || '').trim(),
+        paymentMethod: 'NONE',
+        proofImage: '',
+        checks: { msgSent: false, called: false, promised: false, paid: false }
+      };
+    }
+
+    function refreshDates() {
+      db.items = db.items.map(it => {
+        const prof = db.profiles[it.client] || { term: 'CASH', phone: '' };
+        const p = parseMonth(it.rawMonth, db.simDate);
+        return {
+          ...it,
+          displayMonth: p.label,
+          alertDate: calcAlert(it.rawMonth, prof.term, db.simDate)
+        };
+      });
+    }
+
+    function onDateChange() {
+      db.simDate = document.getElementById('simDateInput').value || todayIso();
+      refreshDates();
+      saveDb();
+      render();
+    }
+
+    function setTab(t) {
+      db.tab = t;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      render();
+    }
+
+    function statusOf(it) {
+      if (it.checks.paid) return 'paid';
+      if (it.alertDate <= db.simDate) return 'due';
+      return 'waiting';
+    }
+
+    function flipTerm(client) {
+      const cur = (db.profiles[client] && db.profiles[client].term) || 'CASH';
+      db.profiles[client] = {
+        ...(db.profiles[client] || { phone: '' }),
+        term: cur === 'CASH' ? 'NET90' : 'CASH'
+      };
+      refreshDates();
+      saveDb();
+      render();
+    }
+
+    function setPhone(client, val) {
+      db.profiles[client] = {
+        ...(db.profiles[client] || { term: 'CASH' }),
+        phone: val.trim()
+      };
+      saveDb();
+    }
+
+    function toggleStep(id, key) {
+      const it = db.items.find(x => x.id === id);
+      if (!it) return;
+      it.checks[key] = !it.checks[key];
+      saveDb();
+      render();
+    }
+
+    function setPaymentMethod(id, method) {
+      const it = db.items.find(x => x.id === id);
+      if (!it) return;
+      it.paymentMethod = method;
+      saveDb();
+      render();
+    }
+
+    function compressImageToDataUrl(file, maxWidth = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleProofUpload(id, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      inputEl.value = '';
+      if (!file) return;
+      const it = db.items.find(x => x.id === id);
+      if (!it) return;
+
+      showToast('מכווץ ושומר צילום...');
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 900, 0.72);
+        it.proofImage = dataUrl;
+        if (!it.paymentMethod || it.paymentMethod === 'NONE') {
+          it.paymentMethod = 'CHECK';
+        }
+        saveDb();
+        render();
+        showToast('הצילום נשמר בכרטיס הלקוח');
+      } catch (err) {
+        alert('שגיאה בטעינת התמונה.');
+      }
+    }
+
+    function removeProof(id) {
+      const it = db.items.find(x => x.id === id);
+      if (!it) return;
+      it.proofImage = '';
+      saveDb();
+      render();
+    }
+
+    function openProofPreview(id) {
+      const it = db.items.find(x => x.id === id);
+      if (!it || !it.proofImage) return;
+      const label = it.paymentMethod === 'TRANSFER' ? 'אסמכתת העברה בנקאית' : 'צילום שיק';
+      document.getElementById('previewTitle').textContent = `${label} — ${it.client} (${it.displayMonth})`;
+      document.getElementById('previewFullImg').src = it.proofImage;
+      document.getElementById('imgPreviewOverlay').classList.add('open');
+    }
+
+    function openWhatsApp(id) {
+      const it = db.items.find(x => x.id === id);
+      if (!it) return;
+      const rawPhone = (db.profiles[it.client] && db.profiles[it.client].phone) || '';
+      let phone = rawPhone.replace(/\D/g, '');
+      if (phone.startsWith('0')) phone = '972' + phone.slice(1);
+      const text = encodeURIComponent(`שלום ${it.client}, תזכורת לגבי יתרה פתוחה עבור ${it.displayMonth}. נשמח לעדכון העברה. תודה!`);
+      it.checks.msgSent = true;
+      saveDb();
+      render();
+      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function removeItem(id) {
+      db.items = db.items.filter(x => x.id !== id);
+      saveDb();
+      render();
+    }
+
+    function render() {
+      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      let cDue = 0, cWait = 0, cPaid = 0;
+
+      for (const it of db.items) {
+        const st = statusOf(it);
+        if (st === 'paid') cPaid++;
+        else if (st === 'due') cDue++;
+        else cWait++;
+      }
+
+      document.getElementById('kpiDue').textContent = cDue;
+      document.getElementById('kpiWait').textContent = cWait;
+      document.getElementById('kpiPaid').textContent = cPaid;
+
+      const list = db.items.filter(it => {
+        const st = statusOf(it);
+        if (db.tab !== 'all' && st !== db.tab) return false;
+        if (!q) return true;
+        const methodText = it.paymentMethod === 'CHECK' ? 'שיק' : it.paymentMethod === 'TRANSFER' ? 'העברה בנקאית' : '';
+        return (
+          it.client.toLowerCase().includes(q) ||
+          it.displayMonth.toLowerCase().includes(q) ||
+          it.notes.toLowerCase().includes(q) ||
+          methodText.includes(q)
+        );
+      });
+
+      const el = document.getElementById('cardsList');
+      if (!list.length) {
+        el.innerHTML = `<div class="empty">אין רשומות להצגה בלשונית זו.<br/>לחץ למעלה על <b>סריקת תמונה (OCR)</b> או <b>ייבוא אקסל</b> כדי להוסיף נתונים.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(it => {
+        const st = statusOf(it);
+        const prof = db.profiles[it.client] || { term: 'CASH', phone: '' };
+        const termText = prof.term === 'NET90' ? 'שוטף 90 ↻' : 'מזומן ↻';
+        const method = it.paymentMethod || 'NONE';
+
+        const pill = st === 'paid'
+          ? `<span class="pill pill-paid">שולם</span>`
+          : st === 'due'
+            ? `<span class="pill pill-due">לגבייה • ${fmtIl(it.alertDate)}</span>`
+            : `<span class="pill pill-wait">בהמתנה • ${fmtIl(it.alertDate)}</span>`;
+
+        const stepsHtml = STEPS.map(s => {
+          const on = !!it.checks[s.k];
+          return `<button class="step-btn ${on ? 'on' : ''}" onclick="toggleStep('${escAttr(it.id)}','${s.k}')">${on ? '✓ ' : ''}${s.t}</button>`;
+        }).join('');
+
+        const safeDomId = 'proof_' + it.id.replace(/[^a-zA-Z0-9\u0590-\u05FF]/g, '_');
+        const uploadLabel = method === 'TRANSFER' ? 'העלה טופס העברה' : 'צלם / העלה שיק';
+
+        return `
+          <div class="card st-${st}">
+            <div class="card-head">
+              <div>
+                <div class="c-name">${escHtml(it.client)}</div>
+                <div class="c-meta">
+                  <span class="pill pill-month">${escHtml(it.displayMonth)}</span>
+                  ${pill}
+                </div>
+              </div>
+              <button class="term-chip" onclick="flipTerm('${escAttr(it.client)}')">${termText}</button>
+            </div>
+            ${it.notes ? `<div class="c-note">${escHtml(it.notes)}</div>` : ''}
+            <div class="steps-grid">${stepsHtml}</div>
+
+            <div class="proof-box">
+              <div class="proof-controls">
+                <select class="proof-select" onchange="setPaymentMethod('${escAttr(it.id)}', this.value)">
+                  <option value="NONE" ${method === 'NONE' ? 'selected' : ''}>אסמכתא: ללא</option>
+                  <option value="CHECK" ${method === 'CHECK' ? 'selected' : ''}>שיק (צילום)</option>
+                  <option value="TRANSFER" ${method === 'TRANSFER' ? 'selected' : ''}>העברה בנקאית</option>
+                </select>
+                <label class="proof-upload-btn" for="${safeDomId}">${uploadLabel}</label>
+                <input type="file" id="${safeDomId}" accept="image/*" capture="environment" hidden onchange="handleProofUpload('${escAttr(it.id)}', this)" />
+              </div>
+              ${it.proofImage ? `
+                <div class="proof-preview">
+                  <img src="${it.proofImage}" class="proof-thumb" title="לחץ להגדלה" onclick="openProofPreview('${escAttr(it.id)}')" />
+                  <button class="proof-del" onclick="removeProof('${escAttr(it.id)}')">הסר תמונה</button>
+                </div>
+              ` : `<span style="font-size:0.78rem; color:var(--muted);">אין צילום מצורף</span>`}
+            </div>
+
+            <div class="card-foot">
+              <input type="tel" class="phone-box" placeholder="טלפון לוואטסאפ" value="${escAttr(prof.phone || '')}" onchange="setPhone('${escAttr(it.client)}', this.value)" />
+              <button class="wa-btn" onclick="openWhatsApp('${escAttr(it.id)}')">וואטסאפ</button>
+              <button class="del-btn" onclick="removeItem('${escAttr(it.id)}')">מחק</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function mergeRecords(records, defaultTerm) {
+      const map = new Map(db.items.map(x => [x.id, x]));
+      let added = 0, skipped = 0;
+
+      for (const r of records) {
+        const client = String(r.client || '').trim();
+        const rawMonth = String(r.rawMonth || '').trim();
+        const notes = String(r.notes || '').trim();
+        if (!client || !rawMonth) continue;
+
+        if (!db.profiles[client]) {
+          db.profiles[client] = { term: defaultTerm, phone: '' };
+        }
+        const item = makeItem(client, rawMonth, notes);
+        if (map.has(item.id)) {
+          const ex = map.get(item.id);
+          if (notes && notes !== ex.notes) ex.notes = notes;
+          skipped++;
+        } else {
+          map.set(item.id, item);
+          added++;
+        }
+      }
+
+      db.items = Array.from(map.values());
+      refreshDates();
+      saveDb();
+      render();
+      showToast(`נוספו ${added} רשומות (${skipped} קיימות נשמרו ללא כפילות)`);
+    }
+
+    function parseOcrTextToRows(text) {
+      const lines = (text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const mKeys = Object.keys(MONTHS_MAP);
+      const rows = [];
+
+      for (const line of lines) {
+        if (line.includes('שם לקוח') || line === 'חודש' || line === 'הערות') continue;
+        let month = '';
+        let rest = line;
+
+        for (const m of mKeys) {
+          const idx = rest.indexOf(m);
+          if (idx !== -1) {
+            month = m;
+            rest = (rest.slice(0, idx) + ' ' + rest.slice(idx + m.length)).replace(/\s+/g, ' ').trim();
+            break;
+          }
+        }
+        if (!month) {
+          const nis = rest.match(/\d+\s*₪/);
+          if (nis) {
+            month = nis[0];
+            rest = rest.replace(nis[0], '').replace(/\s+/g, ' ').trim();
+          }
+        }
+        let note = '';
+        const nMatch = rest.match(/(ה\.\s*בנקאית.*|בינואר.*|בדצמבר.*|בפברואר.*)/);
+        if (nMatch) {
+          note = nMatch[0].trim();
+          rest = rest.replace(nMatch[0], '').replace(/\s+/g, ' ').trim();
+        }
+        if (rest || month) {
+          rows.push({ client: rest, month, note });
+        }
+      }
+      return rows.length ? rows : [{ client: '', month: '', note: '' }];
+    }
+
+    function addOcrRow(client, month, note) {
+      const tbody = document.getElementById('ocrTbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="ocr-c" value="${escAttr(client)}" placeholder="שם לקוח" /></td>
+        <td><input type="text" class="ocr-m" value="${escAttr(month)}" placeholder="חודש" /></td>
+        <td><input type="text" class="ocr-n" value="${escAttr(note)}" placeholder="הערה" /></td>
+        <td><button class="row-remove" onclick="this.closest('tr').remove()">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    async function processImageFile(file) {
+      if (!file) return;
+      const st = document.getElementById('statusLine');
+      const old = st.textContent;
+      st.textContent = 'מנתח תמונה בעברית (OCR)... נא להמתין';
+      showToast('סורק את התמונה...');
+
+      try {
+        const res = await Tesseract.recognize(file, 'heb');
+        const rows = parseOcrTextToRows(res.data && res.data.text);
+        const tbody = document.getElementById('ocrTbody');
+        tbody.innerHTML = '';
+        rows.forEach(r => addOcrRow(r.client, r.month, r.note));
+        document.getElementById('ocrOverlay').classList.add('open');
+      } catch (e) {
+        alert('לא הצלחתי לקרוא את התמונה. בדוק חיבור אינטרנט או נסה תמונה ברורה יותר.');
+      } finally {
+        st.textContent = old;
+      }
+    }
+
+    document.getElementById('imgInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (f) await processImageFile(f);
+    });
+
+    function confirmOcrRows() {
+      const trs = Array.from(document.querySelectorAll('#ocrTbody tr'));
+      const records = trs.map(tr => ({
+        client: tr.querySelector('.ocr-c').value,
+        rawMonth: tr.querySelector('.ocr-m').value,
+        notes: tr.querySelector('.ocr-n').value
+      }));
+      const term = document.getElementById('ocrTermSelect').value;
+      closeModal('ocrOverlay');
+      mergeRecords(records, term);
+    }
+
+    document.getElementById('xlsInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      const buf = await f.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      if (!rows || rows.length < 2) {
+        alert('לא נמצאו נתונים בקובץ.');
+        return;
+      }
+      xlsHeaders = rows[0].map((h, i) => String(h || '').trim() || `עמודה ${i + 1}`);
+      xlsRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
+
+      const opts = (none) => (none ? `<option value="-1">-- ללא --</option>` : '') +
+        xlsHeaders.map((h, i) => `<option value="${i}">${escHtml(h)}</option>`).join('');
+
+      document.getElementById('mapClient').innerHTML = opts(false);
+      document.getElementById('mapMonth').innerHTML = opts(false);
+      document.getElementById('mapNotes').innerHTML = opts(true);
+
+      const ci = xlsHeaders.findIndex(h => h.includes('לקוח') || h.includes('שם'));
+      const mi = xlsHeaders.findIndex(h => h.includes('חודש'));
+      const ni = xlsHeaders.findIndex(h => h.includes('הער'));
+      if (ci >= 0) document.getElementById('mapClient').value = String(ci);
+      if (mi >= 0) document.getElementById('mapMonth').value = String(mi);
+      document.getElementById('mapNotes').value = ni >= 0 ? String(ni) : '-1';
+
+      document.getElementById('xlsOverlay').classList.add('open');
+    });
+
+    function confirmExcelImport() {
+      const ci = parseInt(document.getElementById('mapClient').value, 10);
+      const mi = parseInt(document.getElementById('mapMonth').value, 10);
+      const ni = parseInt(document.getElementById('mapNotes').value, 10);
+      const term = document.getElementById('mapTerm').value;
+      const records = xlsRows.map(r => ({
+        client: r[ci],
+        rawMonth: r[mi],
+        notes: ni >= 0 ? r[ni] : ''
+      }));
+      closeModal('xlsOverlay');
+      mergeRecords(records, term);
+    }
+
+    function openAddModal() {
+      document.getElementById('addClient').value = '';
+      document.getElementById('addMonth').value = '';
+      document.getElementById('addNote').value = '';
+      document.getElementById('addOverlay').classList.add('open');
+    }
+
+    function confirmManualAdd() {
+      const client = document.getElementById('addClient').value.trim();
+      const rawMonth = document.getElementById('addMonth').value.trim();
+      const notes = document.getElementById('addNote').value.trim();
+      const term = document.getElementById('addTerm').value;
+      if (!client || !rawMonth) {
+        alert('נא למלא שם לקוח וחודש.');
+        return;
+      }
+      closeModal('addOverlay');
+      mergeRecords([{ client, rawMonth, notes }], term);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    async function exportExcelWithImages() {
+      if (!db.items.length) {
+        alert('אין רשומות לייצוא.');
+        return;
+      }
+      showToast('מכין קובץ אקסל עם תמונות...');
+
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet('מעקב גבייה', {
+        views: [{ rightToLeft: true }]
+      });
+
+      sheet.columns = [
+        { header: 'שם לקוח', key: 'client', width: 22 },
+        { header: 'חודש', key: 'month', width: 16 },
+        { header: 'תנאי תשלום', key: 'term', width: 14 },
+        { header: 'סטטוס', key: 'status', width: 14 },
+        { header: 'תאריך יעד', key: 'alertDate', width: 14 },
+        { header: 'הערות', key: 'notes', width: 24 },
+        { header: 'אמצעי תשלום', key: 'method', width: 16 },
+        { header: 'צילום שיק / העברה', key: 'proof', width: 24 }
+      ];
+
+      const headerRow = sheet.getRow(1);
+      headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      headerRow.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF0F172A' }
+      };
+      headerRow.height = 26;
+
+      for (let i = 0; i < db.items.length; i++) {
+        const it = db.items[i];
+        const prof = db.profiles[it.client] || { term: 'CASH' };
+        const st = statusOf(it);
+        const stLabel = st === 'paid' ? 'שולם' : st === 'due' ? 'דורש גבייה' : 'בהמתנה';
+        const methodLabel = it.paymentMethod === 'CHECK'
+          ? 'שיק'
+          : it.paymentMethod === 'TRANSFER'
+            ? 'העברה בנקאית'
+            : 'ללא';
+
+        const rowIndex = i + 2;
+        const row = sheet.addRow({
+          client: it.client,
+          month: it.displayMonth,
+          term: prof.term === 'NET90' ? 'שוטף 90' : 'מזומן',
+          status: stLabel,
+          alertDate: fmtIl(it.alertDate),
+          notes: it.notes || '',
+          method: methodLabel,
+          proof: it.proofImage ? '' : 'אין צילום'
+        });
+
+        row.alignment = { vertical: 'middle', horizontal: 'right', wrapText: true };
+
+        if (it.proofImage && it.proofImage.startsWith('data:image/')) {
+          row.height = 95;
+          const ext = it.proofImage.includes('image/png') ? 'png' : 'jpeg';
+          const imageId = workbook.addImage({
+            base64: it.proofImage,
+            extension: ext
+          });
+          sheet.addImage(imageId, {
+            tl: { col: 7.1, row: rowIndex - 0.9 },
+            ext: { width: 135, height: 115 }
+          });
+        } else {
+          row.height = 24;
+        }
+      }
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `debt-collection-${db.simDate}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('קובץ האקסל עם התמונות ירד בהצלחה');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `debt-backup-${db.simDate}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('jsonInput').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const parsed = JSON.parse(await f.text());
+        db = {
+          simDate: parsed.simDate || todayIso(),
+          tab: parsed.tab || 'due',
+          profiles: parsed.profiles || {},
+          items: parsed.items || []
+        };
+        document.getElementById('simDateInput').value = db.simDate;
+        refreshDates();
+        saveDb();
+        render();
+        showToast('הגיבוי שוחזר בהצלחה');
+      } catch (err) {
+        alert('קובץ גיבוי לא תקין.');
+      }
+    });
+
+    function cleanReset() {
+      if (!confirm('לאפס את כל הנתונים ולהתחיל דף ריק לשכפול?')) return;
+      db.profiles = {};
+      db.items = [];
+      saveDb();
+      render();
+      showToast('האפליקציה אופסה לדף נקי');
+    }
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function escAttr(s) {
+      return String(s || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    async function checkWhatsappShare() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('fromShare') !== '1') return;
+      const cache = await caches.open('shared-debt-images-v2');
+      const res = await cache.match('/latest-shared-image');
+      if (!res) return;
+      const blob = await res.blob();
+      const file = new File([blob], 'whatsapp-table.jpg', { type: blob.type || 'image/jpeg' });
+      await cache.delete('/latest-shared-image');
+      window.history.replaceState({}, '', './');
+      await processImageFile(file);
+    }
+
+    loadDb();
+    render();
+    checkWhatsappShare();
+  </script>
+</body>
+</html>
