@@ -163,7 +163,7 @@
 
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -172,15 +172,16 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 10px 8px;
       text-align: center;
     }
 
-    .kpi-num { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
-    .kpi-lbl { font-size: 0.76rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .kpi-num { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
     .kpi.due .kpi-num { color: var(--red); }
     .kpi.wait .kpi-num { color: var(--amber); }
     .kpi.paid .kpi-num { color: var(--green); }
+    .kpi.total .kpi-num { color: var(--navy); }
 
     .filter-row {
       display: flex;
@@ -589,7 +590,7 @@
     .sheet {
       background: var(--surface);
       width: 100%;
-      max-width: 700px;
+      max-width: 720px;
       max-height: 90vh;
       overflow-y: auto;
       border-top-left-radius: 22px;
@@ -613,14 +614,31 @@
       color: var(--muted);
     }
 
+    .ocr-count-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
     .ocr-report {
       font-size: 0.82rem;
       font-weight: 700;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border-radius: 10px;
       margin-bottom: 10px;
       background: var(--primary-soft);
       color: var(--primary);
+      line-height: 1.45;
     }
 
     .ocr-report.warn {
@@ -645,6 +663,15 @@
 
     .ocr-table td {
       padding: 4px;
+    }
+
+    .ocr-table tr.unclear-row {
+      background: var(--amber-soft);
+    }
+
+    .ocr-table tr.unclear-row input {
+      border-color: #f59e0b;
+      background: #fff;
     }
 
     .ocr-table input {
@@ -814,6 +841,10 @@
         <div class="kpi-num" id="kpiPaid">0</div>
         <div class="kpi-lbl">שולם</div>
       </div>
+      <div class="kpi total">
+        <div class="kpi-num" id="kpiTotal">0</div>
+        <div class="kpi-lbl">סה״כ ברשימה</div>
+      </div>
     </div>
 
     <div class="filter-row">
@@ -845,8 +876,9 @@
   <div class="overlay" id="ocrOverlay">
     <div class="sheet">
       <h2>ניתוח טבלה מהתמונה</h2>
+      <div class="ocr-count-bar" id="ocrCountBar"></div>
       <div class="ocr-report" id="ocrReportBox"></div>
-      <p>המערכת חילצה את השורות מהתמונה. ללקוחות שכבר קיימים יישמרו תנאי התשלום והאזור הקבועים שלהם:</p>
+      <p>שורות המסומנות בצהוב אינן ברורות או חסרות פרטים — השלם אותן ידנית או מחק בלחיצה. ללקוחות מוכרים יישמרו התנאי והאזור הקבועים:</p>
       <table class="ocr-table">
         <thead>
           <tr>
@@ -858,7 +890,7 @@
         </thead>
         <tbody id="ocrTbody"></tbody>
       </table>
-      <button class="u-btn" onclick="addOcrRow('', '', '')" style="margin-bottom:10px;">+ הוסף שורה</button>
+      <button class="u-btn" onclick="addOcrRow('', '', '', true)" style="margin-bottom:10px;">+ הוסף שורה ידנית</button>
 
       <div class="field">
         <label>תנאי תשלום ברירת מחדל ללקוחות חדשים</label>
@@ -1396,6 +1428,7 @@
       document.getElementById('kpiDue').textContent = cDue;
       document.getElementById('kpiWait').textContent = cWait;
       document.getElementById('kpiPaid').textContent = cPaid;
+      document.getElementById('kpiTotal').textContent = db.items.length;
 
       const list = db.items
         .filter(it => {
@@ -1538,10 +1571,20 @@
       showToast(`נוספו ${added} רשומות (${skipped} קיימות נשמרו ללא כפילות)`);
     }
 
+    function isRowUnclear(client, month) {
+      const c = String(client || '').trim();
+      const m = String(month || '').trim();
+      const hebLetters = (c.match(/[\u0590-\u05FF]/g) || []).length;
+      if (!c || hebLetters < 2) return true;
+      if (!m) return true;
+      return false;
+    }
+
     function parseOcrTextToRows(text) {
       const lines = (text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
       const mKeys = Object.keys(MONTHS_MAP);
       const rows = [];
+      const seenKeys = new Set();
 
       for (const line of lines) {
         if (line.includes('שם לקוח') || line === 'חודש' || line === 'הערות') continue;
@@ -1570,22 +1613,69 @@
           rest = rest.replace(nMatch[0], '').replace(/\s+/g, ' ').trim();
         }
         if (line.length > 1) {
-          rows.push({ client: rest || line, month, note });
+          const clientName = rest || line;
+          const dedupKey = `${clientName}__${month}`;
+          if (seenKeys.has(dedupKey)) continue;
+          seenKeys.add(dedupKey);
+          rows.push({
+            client: clientName,
+            month,
+            note,
+            unclear: isRowUnclear(clientName, month)
+          });
         }
       }
-      return rows.length ? rows : [{ client: '', month: '', note: '' }];
+      return rows.length ? rows : [{ client: '', month: '', note: '', unclear: true }];
     }
 
-    function addOcrRow(client, month, note) {
+    function updateOcrSummaryBar() {
+      const trs = Array.from(document.querySelectorAll('#ocrTbody tr'));
+      const totalTableRows = trs.length;
+      const existingCount = db.items.length;
+      const countBar = document.getElementById('ocrCountBar');
+      if (countBar) {
+        countBar.innerHTML = `
+          <span>בטבלה שהעלית יש <b>${totalTableRows}</b> שורות</span>
+          <span>ברשימת הגבייה כרגע: <b>${existingCount}</b> רשומות</span>
+        `;
+      }
+
+      const unclearNames = [];
+      trs.forEach(tr => {
+        const c = tr.querySelector('.ocr-c').value.trim();
+        const m = tr.querySelector('.ocr-m').value.trim();
+        const bad = isRowUnclear(c, m);
+        tr.classList.toggle('unclear-row', bad);
+        if (bad) {
+          unclearNames.push(c ? `'${c}'` : 'שורה ללא שם');
+        }
+      });
+
+      const reportEl = document.getElementById('ocrReportBox');
+      if (!reportEl) return;
+      if (unclearNames.length > 0) {
+        reportEl.classList.add('warn');
+        const previewNames = unclearNames.slice(0, 4).join(', ');
+        const extra = unclearNames.length > 4 ? ` ועוד ${unclearNames.length - 4}` : '';
+        reportEl.textContent = `התראה: השורה של ${previewNames}${extra} אינה ברורה — אנא הזן ידנית פרטים חסרים (או מחק את השורה).`;
+      } else {
+        reportEl.classList.remove('warn');
+        reportEl.textContent = `כל ${totalTableRows} השורות זוהו עם שם לקוח וחודש/סכום — מוכנות להוספה.`;
+      }
+    }
+
+    function addOcrRow(client, month, note, unclear = false) {
       const tbody = document.getElementById('ocrTbody');
       const tr = document.createElement('tr');
+      if (unclear || isRowUnclear(client, month)) tr.classList.add('unclear-row');
       tr.innerHTML = `
-        <td><input type="text" class="ocr-c" value="${escAttr(client)}" placeholder="שם לקוח" /></td>
-        <td><input type="text" class="ocr-m" value="${escAttr(month)}" placeholder="חודש" /></td>
+        <td><input type="text" class="ocr-c" value="${escAttr(client)}" placeholder="שם לקוח" oninput="updateOcrSummaryBar()" /></td>
+        <td><input type="text" class="ocr-m" value="${escAttr(month)}" placeholder="חודש / סכום" oninput="updateOcrSummaryBar()" /></td>
         <td><input type="text" class="ocr-n" value="${escAttr(note)}" placeholder="הערה" /></td>
-        <td><button class="row-remove" onclick="this.closest('tr').remove()">✕</button></td>
+        <td><button class="row-remove" onclick="this.closest('tr').remove(); updateOcrSummaryBar();">✕</button></td>
       `;
       tbody.appendChild(tr);
+      updateOcrSummaryBar();
     }
 
     function loadHtmlImage(file) {
@@ -1604,7 +1694,7 @@
       });
     }
 
-    function sliceCanvasToDataUrl(img, sy, sh, overlap = 45) {
+    function sliceCanvasToDataUrl(img, sy, sh, overlap = 85) {
       const startY = Math.max(0, sy - overlap);
       const endY = Math.min(img.naturalHeight, sy + sh + overlap);
       const cropH = Math.max(1, endY - startY);
@@ -1617,7 +1707,7 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(img, 0, startY, img.naturalWidth, cropH, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.88);
+      return canvas.toDataURL('image/jpeg', 0.9);
     }
 
     async function processImageFile(file) {
@@ -1636,39 +1726,32 @@
           return;
         }
 
-        const expectedMinRows = h > 1100 ? Math.floor(h / 68) : 0;
-        const isLongImage = h > 1350;
-
+        const isLongImage = h > 950;
         let combinedText = '';
-        let usedSlices = false;
 
         if (!isLongImage) {
           const singleRes = await Tesseract.recognize(file, 'heb');
           combinedText = (singleRes.data && singleRes.data.text) || '';
           const quickRows = parseOcrTextToRows(combinedText);
-          const seemsUnclear = !combinedText.trim() || quickRows.length <= 2 || (expectedMinRows > 5 && quickRows.length < expectedMinRows * 0.65);
-
-          if (seemsUnclear && h > 500) {
-            usedSlices = true;
-            const sliceH = Math.max(450, Math.floor(h / 2));
+          if ((!combinedText.trim() || quickRows.length <= 2) && h > 420) {
+            const sliceH = Math.floor(h / 2);
             const parts = [];
             for (let y = 0; y < h; y += sliceH) {
-              const partUrl = sliceCanvasToDataUrl(img, y, Math.min(sliceH, h - y), 40);
+              const partUrl = sliceCanvasToDataUrl(img, y, Math.min(sliceH, h - y), 70);
               const partRes = await Tesseract.recognize(partUrl, 'heb');
               if (partRes.data && partRes.data.text) parts.push(partRes.data.text);
             }
             combinedText = parts.join('\n');
           }
         } else {
-          usedSlices = true;
-          const sliceHeight = 650;
+          const sliceHeight = 380;
           const totalSlices = Math.ceil(h / sliceHeight);
           const parts = [];
           for (let i = 0; i < totalSlices; i++) {
             const sy = i * sliceHeight;
             const sh = Math.min(sliceHeight, h - sy);
             st.textContent = `סורק תמונה ארוכה — חלק ${i + 1} מתוך ${totalSlices}...`;
-            const sliceUrl = sliceCanvasToDataUrl(img, sy, sh, 45);
+            const sliceUrl = sliceCanvasToDataUrl(img, sy, sh, 85);
             const sliceRes = await Tesseract.recognize(sliceUrl, 'heb');
             if (sliceRes.data && sliceRes.data.text) parts.push(sliceRes.data.text);
           }
@@ -1678,24 +1761,14 @@
         const rows = parseOcrTextToRows(combinedText);
         const tbody = document.getElementById('ocrTbody');
         tbody.innerHTML = '';
-        rows.forEach(r => addOcrRow(r.client, r.month, r.note));
+        rows.forEach(r => addOcrRow(r.client, r.month, r.note, r.unclear));
+        updateOcrSummaryBar();
 
-        const reportEl = document.getElementById('ocrReportBox');
-        reportEl.classList.remove('warn');
-
-        if (!combinedText.trim() || rows.length === 0) {
-          reportEl.classList.add('warn');
-          reportEl.textContent = 'אזהרה: לא זוהו שורות ברורות בתמונה. ניתן להוסיף שורות ידנית למטה או לצלם שוב.';
-          showToast('לא זוהו שורות בתמונה — בדוק ידנית או צלם מחדש');
-        } else if (expectedMinRows > 5 && rows.length < expectedMinRows * 0.65) {
-          reportEl.classList.add('warn');
-          reportEl.textContent = `אזהרה: זוהו ${rows.length} שורות בלבד בתמונה ארוכה (${usedSlices ? 'גם לאחר פיצול אוטומטי' : ''}). ייתכן שחלק מהלקוחות לא נקראו — בדוק והשלם למטה.`;
-          showToast(`אזהרה: זוהו רק ${rows.length} שורות — ייתכן שחלק לא נסרקו`);
+        const unclearCount = rows.filter(r => r.unclear).length;
+        if (unclearCount > 0) {
+          showToast(`בטבלה זוהו ${rows.length} שורות (${unclearCount} לא ברורות להשלמה)`);
         } else {
-          reportEl.textContent = usedSlices
-            ? `נסרקו ${rows.length} שורות (התמונה פוצלה אוטומטית לקריאה ברורה).`
-            : `נסרקו ${rows.length} שורות מהתמונה.`;
-          showToast(`נסרקו ${rows.length} שורות — בדוק לפני ההוספה`);
+          showToast(`בטבלה שהעלית יש ${rows.length} שורות`);
         }
 
         draftAreas.ocr = normalizeRegion(db.areaFilter);
