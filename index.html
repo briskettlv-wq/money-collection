@@ -8,8 +8,6 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -42,9 +40,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body.locked #appShell {
-      display: none;
-    }
+    body.locked #appShell { display: none; }
 
     .gate-screen {
       min-height: 100vh;
@@ -54,10 +50,7 @@
       padding: 20px;
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
     }
-
-    body.locked .gate-screen {
-      display: flex;
-    }
+    body.locked .gate-screen { display: flex; }
 
     .gate-card {
       width: 100%;
@@ -68,18 +61,8 @@
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
       text-align: center;
     }
-
-    .gate-card h1 {
-      margin: 0 0 6px;
-      font-size: 1.3rem;
-      color: var(--navy);
-    }
-
-    .gate-card p {
-      margin: 0 0 16px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+    .gate-card h1 { margin: 0 0 6px; font-size: 1.3rem; color: var(--navy); }
+    .gate-card p { margin: 0 0 16px; font-size: 0.88rem; color: var(--muted); }
 
     .gate-input {
       width: 100%;
@@ -133,17 +116,8 @@
       gap: 10px;
     }
 
-    .app-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    .app-sub {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
+    .app-title { margin: 0; font-size: 1.25rem; font-weight: 800; }
+    .app-sub { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
 
     .date-pill {
       background: rgba(255,255,255,0.12);
@@ -154,12 +128,7 @@
       flex-direction: column;
       align-items: flex-end;
     }
-
-    .date-pill span {
-      font-size: 0.7rem;
-      color: #cbd5e1;
-    }
-
+    .date-pill span { font-size: 0.7rem; color: #cbd5e1; }
     .date-pill input {
       background: transparent;
       border: none;
@@ -175,7 +144,7 @@
       max-width: 960px;
       margin: 14px auto 0;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
 
@@ -185,30 +154,16 @@
       color: #fff;
       border-radius: 12px;
       padding: 10px 8px;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       font-weight: 700;
       text-align: center;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: transform 0.1s ease, background 0.15s ease;
+      font-family: inherit;
     }
-
-    .q-btn.accent {
-      background: var(--primary);
-      border-color: #60a5fa;
-    }
-
+    .q-btn.accent { background: var(--primary); border-color: #60a5fa; }
     .q-btn:active { transform: scale(0.98); }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
 
     .monthly-banner {
       background: var(--amber-soft);
@@ -225,14 +180,8 @@
       font-size: 0.85rem;
       font-weight: 700;
     }
-
     .monthly-banner.show { display: flex; }
-
-    .monthly-banner-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .monthly-banner-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .kpi-strip {
       display: grid;
@@ -240,7 +189,6 @@
       gap: 8px;
       margin-bottom: 14px;
     }
-
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -248,7 +196,6 @@
       padding: 10px 8px;
       text-align: center;
     }
-
     .kpi-num { font-size: 1.35rem; font-weight: 800; line-height: 1.1; }
     .kpi-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
     .kpi.due .kpi-num { color: var(--red); }
@@ -256,12 +203,7 @@
     .kpi.paid .kpi-num { color: var(--green); }
     .kpi.total .kpi-num { color: var(--navy); }
 
-    .filter-row {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .filter-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 
     .segmented {
       display: grid;
@@ -271,7 +213,6 @@
       border-radius: 12px;
       gap: 4px;
     }
-
     .seg-btn {
       border: none;
       background: transparent;
@@ -283,26 +224,14 @@
       cursor: pointer;
       font-family: inherit;
     }
-
     .seg-btn.active {
       background: var(--surface);
       color: var(--text);
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
 
-    .area-btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .filter-divider {
-      width: 1px;
-      height: 20px;
-      background: #cbd5e1;
-      margin: 0 2px;
-    }
+    .area-btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .filter-divider { width: 1px; height: 20px; background: #cbd5e1; margin: 0 2px; }
 
     .area-choice-btn {
       border: 1px solid var(--border);
@@ -315,19 +244,8 @@
       cursor: pointer;
       font-family: inherit;
     }
-
-    .area-choice-btn.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
-    }
-
-    .area-choice-btn.cash-filter.active {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
-    }
-
+    .area-choice-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .area-choice-btn.cash-filter.active { background: var(--green); color: #fff; border-color: var(--green); }
     .area-choice-btn.clear-btn {
       background: var(--red-soft);
       color: var(--red);
@@ -336,7 +254,9 @@
       font-size: 0.75rem;
     }
 
+    .search-bar-wrap { display: flex; gap: 8px; align-items: center; }
     .search-box {
+      flex: 1;
       width: 100%;
       padding: 10px 14px;
       border-radius: 12px;
@@ -345,12 +265,21 @@
       font-size: 0.92rem;
       font-family: inherit;
     }
-
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .reset-filters-btn {
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      color: var(--navy);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
     }
+    .reset-filters-btn:hover { background: #e2e8f0; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
 
     .card {
       background: var(--surface);
@@ -361,47 +290,17 @@
       position: relative;
       overflow: hidden;
     }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      width: 5px;
-    }
+    .card::before { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 5px; }
     .card.st-due::before { background: var(--red); }
     .card.st-waiting::before { background: var(--amber); }
     .card.st-paid::before { background: var(--green); }
     .card.st-paid { opacity: 0.85; }
 
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .c-name { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .c-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
 
-    .c-name {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .c-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-      align-items: center;
-    }
-
-    .pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
+    .pill { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
     .pill-month { background: #f1f5f9; color: #334155; }
     .pill-area { background: #eef2ff; color: #3730a3; }
     .pill-due { background: var(--red-soft); color: var(--red); }
@@ -419,24 +318,9 @@
       font-family: inherit;
       white-space: nowrap;
     }
-
-    .term-chip.cash {
-      background: var(--green-soft);
-      border-color: #86efac;
-      color: var(--green);
-    }
-
-    .term-chip.net90 {
-      background: var(--primary-soft);
-      border-color: #93c5fd;
-      color: var(--primary);
-    }
-
-    .term-chip.net120 {
-      background: var(--purple-soft);
-      border-color: #c4b5fd;
-      color: var(--purple);
-    }
+    .term-chip.cash { background: var(--green-soft); border-color: #86efac; color: var(--green); }
+    .term-chip.net90 { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+    .term-chip.net120 { background: var(--purple-soft); border-color: #c4b5fd; color: var(--purple); }
 
     .c-note {
       margin-top: 8px;
@@ -458,12 +342,7 @@
       align-items: center;
       gap: 6px;
     }
-
-    .card-area-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-    }
+    .card-area-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
 
     .steps-grid {
       display: grid;
@@ -473,10 +352,7 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
     }
-
-    @media (min-width: 640px) {
-      .steps-grid { grid-template-columns: repeat(4, 1fr); }
-    }
+    @media (min-width: 640px) { .steps-grid { grid-template-columns: repeat(4, 1fr); } }
 
     .step-btn {
       display: flex;
@@ -493,92 +369,9 @@
       cursor: pointer;
       font-family: inherit;
     }
+    .step-btn.on { background: var(--green-soft); border-color: #86efac; color: var(--green); }
 
-    .step-btn.on {
-      background: var(--green-soft);
-      border-color: #86efac;
-      color: var(--green);
-    }
-
-    .proof-box {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .proof-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .proof-select {
-      padding: 6px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      font-family: inherit;
-    }
-
-    .proof-upload-btn {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #93c5fd;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .proof-preview {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .proof-thumb {
-      width: 44px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-    }
-
-    .proof-del {
-      border: none;
-      background: var(--red-soft);
-      color: var(--red);
-      border-radius: 6px;
-      padding: 4px 7px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .card-foot {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-      align-items: center;
-    }
-
+    .card-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
     .phone-box {
       flex: 1;
       min-width: 140px;
@@ -588,7 +381,6 @@
       font-size: 0.85rem;
       font-family: inherit;
     }
-
     .wa-btn {
       background: #22c55e;
       color: #fff;
@@ -600,7 +392,6 @@
       cursor: pointer;
       font-family: inherit;
     }
-
     .del-btn {
       background: transparent;
       border: 1px solid #fecaca;
@@ -613,14 +404,7 @@
       font-family: inherit;
     }
 
-    .utility-bar {
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
+    .utility-bar { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
     .u-btn {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -632,25 +416,9 @@
       cursor: pointer;
       font-family: inherit;
     }
-
-    .u-btn.handover-btn {
-      background: var(--primary-soft);
-      border-color: #93c5fd;
-      color: var(--primary);
-    }
-
-    .u-btn.excel-export {
-      background: var(--green-soft);
-      border-color: #86efac;
-      color: var(--green);
-    }
-
-    .u-btn.alert-btn {
-      background: var(--amber-soft);
-      border-color: #fcd34d;
-      color: #92400e;
-    }
-
+    .u-btn.handover-btn { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+    .u-btn.excel-export { background: var(--green-soft); border-color: #86efac; color: var(--green); }
+    .u-btn.alert-btn { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
     .u-btn.danger { color: var(--red); border-color: #fecaca; }
 
     .empty {
@@ -672,17 +440,13 @@
       justify-content: center;
       z-index: 100;
     }
-
-    @media (min-width: 640px) {
-      .overlay { align-items: center; padding: 16px; }
-    }
-
+    @media (min-width: 640px) { .overlay { align-items: center; padding: 16px; } }
     .overlay.open { display: flex; }
 
     .sheet {
       background: var(--surface);
       width: 100%;
-      max-width: 720px;
+      max-width: 680px;
       max-height: 90vh;
       overflow-y: auto;
       border-top-left-radius: 22px;
@@ -690,100 +454,9 @@
       padding: 18px;
       box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
     }
-
-    @media (min-width: 640px) {
-      .sheet { border-radius: 20px; }
-    }
-
-    .sheet h2 {
-      margin: 0 0 6px;
-      font-size: 1.1rem;
-    }
-
-    .sheet p {
-      margin: 0 0 12px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .ocr-count-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--navy);
-      margin-bottom: 8px;
-    }
-
-    .ocr-report {
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 9px 11px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: var(--primary-soft);
-      color: var(--primary);
-      line-height: 1.45;
-    }
-
-    .ocr-report.warn {
-      background: var(--amber-soft);
-      color: #92400e;
-      border: 1px solid #fcd34d;
-    }
-
-    .ocr-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 12px;
-    }
-
-    .ocr-table th {
-      text-align: right;
-      font-size: 0.78rem;
-      color: var(--muted);
-      padding: 6px 4px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .ocr-table td {
-      padding: 4px;
-    }
-
-    .ocr-table tr.unclear-row {
-      background: var(--amber-soft);
-    }
-
-    .ocr-table tr.unclear-row input {
-      border-color: #f59e0b;
-      background: #fff;
-    }
-
-    .ocr-table input {
-      width: 100%;
-      padding: 7px 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      font-family: inherit;
-    }
-
-    .row-remove {
-      background: var(--red-soft);
-      color: var(--red);
-      border: none;
-      border-radius: 8px;
-      padding: 7px 9px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    @media (min-width: 640px) { .sheet { border-radius: 20px; } }
+    .sheet h2 { margin: 0 0 6px; font-size: 1.1rem; }
+    .sheet p { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
 
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
@@ -805,7 +478,6 @@
       max-height: 220px;
       overflow-y: auto;
     }
-
     .handover-item-row {
       display: flex;
       justify-content: space-between;
@@ -814,7 +486,6 @@
       border-bottom: 1px solid var(--border);
       font-size: 0.85rem;
     }
-
     .handover-item-row:last-child { border-bottom: none; }
 
     .report-card {
@@ -824,7 +495,6 @@
       padding: 12px;
       margin-bottom: 10px;
     }
-
     .report-card-head {
       display: flex;
       flex-wrap: wrap;
@@ -833,26 +503,10 @@
       gap: 8px;
       margin-bottom: 8px;
     }
+    .report-card-title { font-weight: 800; font-size: 0.95rem; color: var(--navy); }
+    .report-card-meta { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
 
-    .report-card-title {
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: var(--navy);
-    }
-
-    .report-card-meta {
-      font-size: 0.8rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .sheet-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 14px;
-    }
-
+    .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
     .btn-cancel {
       background: #f1f5f9;
       border: none;
@@ -862,7 +516,6 @@
       cursor: pointer;
       font-family: inherit;
     }
-
     .btn-save {
       background: var(--primary);
       color: #fff;
@@ -883,14 +536,7 @@
       padding: 9px 0;
       border-bottom: 1px solid var(--border);
     }
-
-    .profile-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
+    .profile-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .profile-row select {
       padding: 6px 8px;
       border-radius: 8px;
@@ -920,14 +566,6 @@
       text-overflow: ellipsis;
     }
     .toast.show { display: block; }
-
-    .lightbox-img {
-      width: 100%;
-      max-height: 70vh;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #0f172a;
-    }
   </style>
 </head>
 <body class="locked">
@@ -947,7 +585,7 @@
       <div class="top-row">
         <div>
           <h1 class="app-title">מעקב גבייה חכם</h1>
-          <div class="app-sub" id="statusLine">מוכן • תומך בוואטסאפ, סריקת תמונה וצילום שיקים</div>
+          <div class="app-sub" id="statusLine">מוכן • ייבוא אקסל, וואטסאפ ודוחות מסירה</div>
         </div>
         <div class="date-pill">
           <span>תאריך התראות</span>
@@ -956,12 +594,7 @@
       </div>
 
       <div class="quick-actions">
-        <label class="q-btn accent" for="imgInput">
-          <span>סריקת תמונה (OCR)</span>
-        </label>
-        <input type="file" id="imgInput" accept="image/*" hidden />
-
-        <label class="q-btn" for="xlsInput">
+        <label class="q-btn accent" for="xlsInput">
           <span>ייבוא אקסל / CSV</span>
         </label>
         <input type="file" id="xlsInput" accept=".xlsx,.xls,.csv" hidden />
@@ -1002,13 +635,16 @@
 
       <div class="filter-row">
         <div class="segmented">
-          <button class="seg-btn active" data-tab="due" onclick="setTab('due')">לגבייה</button>
+          <button class="seg-btn" data-tab="due" onclick="setTab('due')">לגבייה</button>
           <button class="seg-btn" data-tab="waiting" onclick="setTab('waiting')">בהמתנה</button>
           <button class="seg-btn" data-tab="paid" onclick="setTab('paid')">שולם</button>
-          <button class="seg-btn" data-tab="all" onclick="setTab('all')">הכל</button>
+          <button class="seg-btn active" data-tab="all" onclick="setTab('all')">הכל</button>
         </div>
         <div class="area-btn-group" id="filterAreaButtons"></div>
-        <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, אזור, חודש, אמצעי תשלום או הערה..." oninput="render()" />
+        <div class="search-bar-wrap">
+          <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, אזור, חודש או הערה..." oninput="render()" />
+          <button type="button" class="reset-filters-btn" onclick="clearAllFilters()">נקה סינונים</button>
+        </div>
       </div>
 
       <div class="list" id="cardsList"></div>
@@ -1019,37 +655,34 @@
         <button class="u-btn" onclick="openProfilesModal()">תנאי תשלום ואזורי לקוחות</button>
         <button class="u-btn alert-btn" onclick="enableMobileNotifications()">התראות לנייד (1 לחודש)</button>
         <button class="u-btn" onclick="downloadFirstOfMonthCalendar()">תזכורת 1 לחודש ליומן</button>
-        <button class="u-btn excel-export" onclick="exportExcelWithImages()">ייצוא אקסל עם תמונות (.xlsx)</button>
+        <button class="u-btn excel-export" onclick="exportExcel()">ייצוא לאקסל (.xlsx)</button>
         <button class="u-btn" onclick="exportBackup()">גיבוי נתונים</button>
         <label class="u-btn" for="jsonInput">שחזור גיבוי</label>
         <input type="file" id="jsonInput" accept=".json" hidden />
         <button class="u-btn danger" onclick="cleanReset()">איפוס נקי לשכפול</button>
+        <button class="u-btn danger" onclick="deepCleanCacheAndReset()">ניקוי מטמון עמוק (SW + Cache)</button>
         <button class="u-btn" onclick="lockApp()">נעל אפליקציה</button>
       </div>
     </div>
   </div>
 
-  <!-- חלון מסירת גבייה וסגירת לקוחות ששולמו -->
+  <!-- חלון מסירת גבייה -->
   <div class="overlay" id="handoverOverlay">
     <div class="sheet">
       <h2>מסירת גבייה והשלמת תהליך</h2>
-      <p>הזן לידי מי נמסרה הגבייה ותאריך מסירה. כל הלקוחות בסטטוס "שולם" יירשמו בדוח המסירה ויירדו מרשימת הגבייה.</p>
-
+      <p>הזן לידי מי נמסרה הגבייה ותאריך מסירה. לקוחות בסטטוס "שולם" יירשמו בדוח ויירדו מהרשימה.</p>
       <div class="field">
         <label>הגביה נמסרה לידי</label>
         <input type="text" id="handoverRecipient" placeholder="הזן שם הגורם שאליו נמסרה הגבייה..." />
       </div>
-
       <div class="field">
         <label>תאריך מסירת הגבייה</label>
         <input type="date" id="handoverDate" />
       </div>
-
       <div class="field">
         <label>לקוחות בסטטוס "שולם" שייכללו בדוח ויוסרו מהרשימה:</label>
         <div class="handover-preview-list" id="handoverPaidPreview"></div>
       </div>
-
       <div class="sheet-actions">
         <button class="btn-cancel" onclick="closeModal('handoverOverlay')">ביטול</button>
         <button class="btn-save" onclick="confirmHandover()">אשר מסירה והפק דוח</button>
@@ -1065,46 +698,6 @@
       <div id="handoverReportsList"></div>
       <div class="sheet-actions">
         <button class="btn-save" onclick="closeModal('handoverReportsOverlay')">סגור</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- חלון ניתוח טבלה מתמונה (OCR) -->
-  <div class="overlay" id="ocrOverlay">
-    <div class="sheet">
-      <h2>ניתוח טבלה מהתמונה</h2>
-      <div class="ocr-count-bar" id="ocrCountBar"></div>
-      <div class="ocr-report" id="ocrReportBox"></div>
-      <p>שורות המסומנות בצהוב אינן ברורות, חסרות פרטים או נראו כשורה כפולה — השלם/פרד אותן ידנית או מחק בלחיצה. ללקוחות מוכרים יישמרו התנאי והאזור הקבועים:</p>
-      <table class="ocr-table">
-        <thead>
-          <tr>
-            <th>שם לקוח</th>
-            <th>חודש / סכום</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="ocrTbody"></tbody>
-      </table>
-      <button class="u-btn" onclick="addOcrRow('', '', true)" style="margin-bottom:10px;">+ הוסף שורה ידנית</button>
-
-      <div class="field">
-        <label>תנאי תשלום ברירת מחדל ללקוחות חדשים</label>
-        <select id="ocrTermSelect">
-          <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
-          <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
-          <option value="NET120">שוטף 120 (התראה ב-1 לחודש הרביעי)</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>אזור גאוגרפי ברירת מחדל ללקוחות חדשים</label>
-        <div class="area-btn-group" id="ocrAreaButtons"></div>
-      </div>
-
-      <div class="sheet-actions">
-        <button class="btn-cancel" onclick="closeModal('ocrOverlay')">ביטול</button>
-        <button class="btn-save" onclick="confirmOcrRows()">הוסף לרשימה ללא כפילויות</button>
       </div>
     </div>
   </div>
@@ -1150,11 +743,11 @@
       <h2>הוספת רשומת גבייה</h2>
       <div class="field">
         <label>שם לקוח</label>
-        <input type="text" id="addClient" placeholder="לדוגמה: פלסטיק שופ" oninput="onAddClientInput()" />
+        <input type="text" id="addClient" placeholder="לדוגמה: פעמי פלוס" oninput="onAddClientInput()" />
       </div>
       <div class="field">
         <label>חודש (או סכום חריג)</label>
-        <input type="text" id="addMonth" placeholder="לדוגמה: אוגוסט" />
+        <input type="text" id="addMonth" placeholder="לדוגמה: יולי" />
       </div>
       <div class="field">
         <label>אזור גאוגרפי קבוע ללקוח</label>
@@ -1183,21 +776,10 @@
   <div class="overlay" id="profilesOverlay" onclick="closeModal('profilesOverlay')">
     <div class="sheet" onclick="event.stopPropagation()">
       <h2>תנאי תשלום ואזורי לקוחות</h2>
-      <p>הגדר פעם אחת לכל לקוח תנאי תשלום ואזור גאוגרפי. הפרטים נשמרים לצמיתות גם אחרי איפוס רשימה.</p>
+      <p>הגדר פעם אחת לכל לקוח תנאי תשלום ואזור גאוגרפי. הפרטים נשמרים גם אחרי איפוס רשימה.</p>
       <div id="profilesList"></div>
       <div class="sheet-actions">
         <button class="btn-save" onclick="closeModal('profilesOverlay')">סגור</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- חלון הגדלת צילום שיק / אסמכתא -->
-  <div class="overlay" id="imgPreviewOverlay" onclick="closeModal('imgPreviewOverlay')">
-    <div class="sheet" onclick="event.stopPropagation()">
-      <h2 id="previewTitle">צילום אסמכתא</h2>
-      <img id="previewFullImg" class="lightbox-img" alt="אסמכתת תשלום" />
-      <div class="sheet-actions">
-        <button class="btn-save" onclick="closeModal('imgPreviewOverlay')">סגור</button>
       </div>
     </div>
   </div>
@@ -1207,71 +789,15 @@
   <script>
     const ACCESS_CODE = '1826';
     const AUTH_SESSION_KEY = 'smart_debt_unlocked_v1';
-    const DB_KEY = 'smart_debt_tracker_v3';
+    const DB_KEY = 'smart_debt_tracker_v4';
     const FIRST_ALERT_SEEN_KEY = 'smart_debt_first_alert_seen_v1';
     const REGIONS = ['צפון', 'דרום', 'מרכז', 'ירושלים'];
-
-    function initAuthGate() {
-      const unlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
-      if (unlocked) {
-        document.body.classList.remove('locked');
-      } else {
-        document.body.classList.add('locked');
-        setTimeout(() => {
-          const inp = document.getElementById('gateCodeInput');
-          if (inp) inp.focus();
-        }, 60);
-      }
-    }
-
-    function unlockApp() {
-      const inp = document.getElementById('gateCodeInput');
-      const err = document.getElementById('gateErr');
-      const val = String((inp && inp.value) || '').trim();
-      if (val === ACCESS_CODE) {
-        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
-        if (err) err.textContent = '';
-        if (inp) inp.value = '';
-        document.body.classList.remove('locked');
-        render();
-        checkMonthlyAlert(false);
-      } else if (err) {
-        err.textContent = 'קוד גישה שגוי. נסה שוב.';
-      }
-    }
-
-    function lockApp() {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      document.body.classList.add('locked');
-      const inp = document.getElementById('gateCodeInput');
-      const err = document.getElementById('gateErr');
-      if (err) err.textContent = '';
-      if (inp) {
-        inp.value = '';
-        inp.focus();
-      }
-    }
 
     const MONTHS_MAP = {
       'ינואר': 1, 'פברואר': 2, 'מרץ': 3, 'מרס': 3,
       'אפריל': 4, 'מאי': 5, 'יוני': 6,
       'יולי': 7, 'אוגוסט': 8, 'ספטמבר': 9,
       'אוקטובר': 10, 'נובמבר': 11, 'דצמבר': 12
-    };
-
-    const MONTH_VARIANTS = {
-      'ינואר': 'ינואר',
-      'פברואר': 'פברואר',
-      'מרץ': 'מרץ', 'מרס': 'מרץ',
-      'אפריל': 'אפריל',
-      'מאי': 'מאי',
-      'יוני': 'יוני',
-      'יולי': 'יולי', 'יולו': 'יולי', 'ולי': 'יולי',
-      'אוגוסט': 'אוגוסט', 'אוגסט': 'אוגוסט',
-      'ספטמבר': 'ספטמבר', 'ספמבר': 'ספטמבר',
-      'אוקטובר': 'אוקטובר', 'אוקובר': 'אוקטובר',
-      'נובמבר': 'נובמבר', 'נובמב': 'נובמבר',
-      'דצמבר': 'דצמבר', 'דצמב': 'דצמבר'
     };
 
     const STEPS = [
@@ -1283,8 +809,26 @@
 
     const TERMS_ORDER = ['CASH', 'NET90', 'NET120'];
 
+    let db = {
+      simDate: todayIso(),
+      tab: 'all',
+      areaFilter: 'ALL',
+      cashOnly: false,
+      profiles: {},
+      items: [],
+      handoverReports: []
+    };
+
+    let draftAreas = { add: '', xls: '' };
+    let xlsHeaders = [];
+    let xlsRows = [];
+
+    function cleanText(v) {
+      return String(v || '').replace(/\s+/g, ' ').trim();
+    }
+
     function normalizeRegion(val) {
-      const clean = String(val || '').trim();
+      const clean = cleanText(val);
       return REGIONS.includes(clean) ? clean : '';
     }
 
@@ -1301,8 +845,7 @@
     }
 
     function nextTerm(term) {
-      const idx = TERMS_ORDER.indexOf(term);
-      return TERMS_ORDER[(idx + 1) % TERMS_ORDER.length];
+      return TERMS_ORDER[(TERMS_ORDER.indexOf(term) + 1) % TERMS_ORDER.length];
     }
 
     function todayIso() {
@@ -1310,24 +853,59 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    let db = {
-      simDate: todayIso(),
-      tab: 'due',
-      areaFilter: 'ALL',
-      cashOnly: false,
-      profiles: {},
-      items: [],
-      handoverReports: []
-    };
+    function resetAllFiltersState(triggerRender = false) {
+      db.tab = 'all';
+      db.areaFilter = 'ALL';
+      db.cashOnly = false;
+      const searchEl = document.getElementById('searchBox');
+      if (searchEl) searchEl.value = '';
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'all'));
+      if (triggerRender) render();
+    }
 
-    let draftAreas = {
-      add: '',
-      ocr: '',
-      xls: ''
-    };
+    function clearAllFilters() {
+      resetAllFiltersState(true);
+      showToast('כל הסינונים נוקו');
+    }
 
-    let xlsHeaders = [];
-    let xlsRows = [];
+    function initAuthGate() {
+      const unlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+      if (unlocked) {
+        document.body.classList.remove('locked');
+        resetAllFiltersState(false);
+      } else {
+        document.body.classList.add('locked');
+        setTimeout(() => {
+          const inp = document.getElementById('gateCodeInput');
+          if (inp) inp.focus();
+        }, 60);
+      }
+    }
+
+    function unlockApp() {
+      const inp = document.getElementById('gateCodeInput');
+      const err = document.getElementById('gateErr');
+      if (cleanText(inp && inp.value) === ACCESS_CODE) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+        if (err) err.textContent = '';
+        if (inp) inp.value = '';
+        document.body.classList.remove('locked');
+        resetAllFiltersState(false);
+        render();
+        checkMonthlyAlert(false);
+      } else if (err) {
+        err.textContent = 'קוד גישה שגוי. נסה שוב.';
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.body.classList.add('locked');
+      const inp = document.getElementById('gateCodeInput');
+      const err = document.getElementById('gateErr');
+      if (err) err.textContent = '';
+      if (inp) { inp.value = ''; inp.focus(); }
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1340,62 +918,40 @@
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(db));
       } catch (e) {
-        alert('זיכרון הדפדפן התמלא מתמונות. מומלץ לייצא אקסל ולגבות נתונים.');
+        alert('שגיאה בשמירת הנתונים בדפדפן.');
       }
     }
 
     function loadDb() {
       try {
-        const raw = localStorage.getItem(DB_KEY);
+        const raw = localStorage.getItem(DB_KEY) || localStorage.getItem('smart_debt_tracker_v3');
         if (raw) {
           const parsed = JSON.parse(raw);
-          const cleanAreaFilter = parsed.areaFilter === 'ALL' || REGIONS.includes(parsed.areaFilter)
-            ? parsed.areaFilter
-            : 'ALL';
           const cleanProfiles = {};
           for (const [k, p] of Object.entries(parsed.profiles || {})) {
-            cleanProfiles[k] = {
-              term: p && p.term ? p.term : 'CASH',
-              phone: p && p.phone ? p.phone : '',
+            cleanProfiles[cleanText(k)] = {
+              term: (p && p.term) || 'CASH',
+              phone: (p && p.phone) || '',
               area: normalizeRegion(p && p.area)
             };
           }
           db = {
             simDate: parsed.simDate || todayIso(),
-            tab: parsed.tab || 'due',
-            areaFilter: cleanAreaFilter,
-            cashOnly: !!parsed.cashOnly,
-            profiles: cleanProfiles,
-            items: parsed.items || [],
-            handoverReports: Array.isArray(parsed.handoverReports) ? parsed.handoverReports : []
-          };
-        } else {
-          db = {
-            simDate: todayIso(),
-            tab: 'due',
+            tab: 'all',
             areaFilter: 'ALL',
             cashOnly: false,
-            profiles: {},
-            items: [],
-            handoverReports: []
+            profiles: cleanProfiles,
+            items: Array.isArray(parsed.items) ? parsed.items : [],
+            handoverReports: Array.isArray(parsed.handoverReports) ? parsed.handoverReports : []
           };
         }
-      } catch (e) {
-        db = {
-          simDate: todayIso(),
-          tab: 'due',
-          areaFilter: 'ALL',
-          cashOnly: false,
-          profiles: {},
-          items: [],
-          handoverReports: []
-        };
-      }
+      } catch (e) {}
       document.getElementById('simDateInput').value = db.simDate;
+      resetAllFiltersState(false);
     }
 
     function parseMonth(raw, refIso) {
-      const clean = String(raw || '').trim();
+      const clean = cleanText(raw);
       const ref = new Date((refIso || todayIso()) + 'T00:00:00');
       const refY = ref.getFullYear();
 
@@ -1426,9 +982,7 @@
       if (!p.valid) return '1970-01-01';
       const add = term === 'NET120' ? 4 : term === 'NET90' ? 3 : 1;
       const total = (p.y * 12 + (p.m - 1)) + add;
-      const ty = Math.floor(total / 12);
-      const tm = (total % 12) + 1;
-      return `${ty}-${String(tm).padStart(2, '0')}-01`;
+      return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}-01`;
     }
 
     function fmtIl(iso) {
@@ -1438,17 +992,17 @@
     }
 
     function makeItem(client, rawMonth, notes) {
-      const prof = db.profiles[client] || { term: 'CASH', phone: '', area: '' };
-      const p = parseMonth(rawMonth, db.simDate);
+      const c = cleanText(client);
+      const m = cleanText(rawMonth);
+      const prof = db.profiles[c] || { term: 'CASH', phone: '', area: '' };
+      const p = parseMonth(m, db.simDate);
       return {
-        id: `${client.trim()}__${p.key}`,
-        client: client.trim(),
-        rawMonth: String(rawMonth || '').trim(),
+        id: `${c}__${p.key}`,
+        client: c,
+        rawMonth: m,
         displayMonth: p.label,
-        alertDate: calcAlert(rawMonth, prof.term, db.simDate),
-        notes: String(notes || '').trim(),
-        paymentMethod: 'NONE',
-        proofImage: '',
+        alertDate: calcAlert(m, prof.term, db.simDate),
+        notes: cleanText(notes),
         checks: { msgSent: false, called: false, promised: false, paid: false }
       };
     }
@@ -1466,16 +1020,14 @@
     }
 
     function sortByPaymentPriority(a, b) {
-      const rawTermA = (db.profiles[a.client] && db.profiles[a.client].term) || 'CASH';
-      const rawTermB = (db.profiles[b.client] && db.profiles[b.client].term) || 'CASH';
-      const rankA = rawTermA === 'CASH' ? 0 : rawTermA === 'NET90' ? 1 : 2;
-      const rankB = rawTermB === 'CASH' ? 0 : rawTermB === 'NET90' ? 1 : 2;
-      if (rankA !== rankB) return rankA - rankB;
-
+      const tA = (db.profiles[a.client] && db.profiles[a.client].term) || 'CASH';
+      const tB = (db.profiles[b.client] && db.profiles[b.client].term) || 'CASH';
+      const rA = tA === 'CASH' ? 0 : tA === 'NET90' ? 1 : 2;
+      const rB = tB === 'CASH' ? 0 : tB === 'NET90' ? 1 : 2;
+      if (rA !== rB) return rA - rB;
       const pA = parseMonth(a.rawMonth, db.simDate);
       const pB = parseMonth(b.rawMonth, db.simDate);
       if (pA.sortKey !== pB.sortKey) return pA.sortKey.localeCompare(pB.sortKey);
-
       if (a.alertDate !== b.alertDate) return a.alertDate.localeCompare(b.alertDate);
       return a.client.localeCompare(b.client, 'he');
     }
@@ -1496,13 +1048,11 @@
 
     function selectAreaFilter(area) {
       db.areaFilter = area === 'ALL' || REGIONS.includes(area) ? area : 'ALL';
-      saveDb();
       render();
     }
 
     function toggleCashFilter() {
       db.cashOnly = !db.cashOnly;
-      saveDb();
       render();
     }
 
@@ -1530,11 +1080,7 @@
 
     function setDraftArea(scope, area) {
       draftAreas[scope] = normalizeRegion(area);
-      const idMap = {
-        add: 'addAreaButtons',
-        ocr: 'ocrAreaButtons',
-        xls: 'mapAreaButtons'
-      };
+      const idMap = { add: 'addAreaButtons', xls: 'mapAreaButtons' };
       renderChoiceAreaButtons(idMap[scope], draftAreas[scope], `setDraftArea.bind(null, '${scope}')`, true);
     }
 
@@ -1545,10 +1091,7 @@
     }
 
     function setClientTerm(client, newTerm) {
-      db.profiles[client] = {
-        ...(db.profiles[client] || { phone: '', area: '' }),
-        term: newTerm
-      };
+      db.profiles[client] = { ...(db.profiles[client] || { phone: '', area: '' }), term: newTerm };
       refreshDates();
       saveDb();
       render();
@@ -1560,23 +1103,14 @@
     }
 
     function setPhone(client, val) {
-      db.profiles[client] = {
-        ...(db.profiles[client] || { term: 'CASH', area: '' }),
-        phone: val.trim()
-      };
+      db.profiles[client] = { ...(db.profiles[client] || { term: 'CASH', area: '' }), phone: cleanText(val) };
       saveDb();
     }
 
     function setClientArea(client, val) {
-      const norm = normalizeRegion(val);
-      db.profiles[client] = {
-        ...(db.profiles[client] || { term: 'CASH', phone: '' }),
-        area: norm
-      };
+      db.profiles[client] = { ...(db.profiles[client] || { term: 'CASH', phone: '' }), area: normalizeRegion(val) };
       saveDb();
-      if (document.getElementById('profilesOverlay').classList.contains('open')) {
-        renderProfilesList();
-      }
+      if (document.getElementById('profilesOverlay').classList.contains('open')) renderProfilesList();
       render();
     }
 
@@ -1586,80 +1120,6 @@
       it.checks[key] = !it.checks[key];
       saveDb();
       render();
-    }
-
-    function setPaymentMethod(id, method) {
-      const it = db.items.find(x => x.id === id);
-      if (!it) return;
-      it.paymentMethod = method;
-      saveDb();
-      render();
-    }
-
-    function compressImageToDataUrl(file, maxWidth = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = ev.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleProofUpload(id, inputEl) {
-      const file = inputEl.files && inputEl.files[0];
-      inputEl.value = '';
-      if (!file) return;
-      const it = db.items.find(x => x.id === id);
-      if (!it) return;
-
-      showToast('מכווץ ושומר צילום...');
-      try {
-        const dataUrl = await compressImageToDataUrl(file, 900, 0.72);
-        it.proofImage = dataUrl;
-        if (!it.paymentMethod || it.paymentMethod === 'NONE') {
-          it.paymentMethod = 'CHECK';
-        }
-        saveDb();
-        render();
-        showToast('הצילום נשמר בכרטיס הלקוח');
-      } catch (err) {
-        alert('שגיאה בטעינת התמונה.');
-      }
-    }
-
-    function removeProof(id) {
-      const it = db.items.find(x => x.id === id);
-      if (!it) return;
-      it.proofImage = '';
-      saveDb();
-      render();
-    }
-
-    function openProofPreview(id) {
-      const it = db.items.find(x => x.id === id);
-      if (!it || !it.proofImage) return;
-      const label = it.paymentMethod === 'TRANSFER' ? 'אסמכתת העברה בנקאית' : 'צילום שיק';
-      document.getElementById('previewTitle').textContent = `${label} — ${it.client} (${it.displayMonth})`;
-      document.getElementById('previewFullImg').src = it.proofImage;
-      document.getElementById('imgPreviewOverlay').classList.add('open');
     }
 
     function openWhatsApp(id) {
@@ -1686,43 +1146,27 @@
       document.getElementById('handoverRecipient').value = '';
       document.getElementById('handoverDate').value = db.simDate || todayIso();
       const previewEl = document.getElementById('handoverPaidPreview');
-
-      if (!paidItems.length) {
-        previewEl.innerHTML = `<div style="color:var(--muted); font-size:0.84rem;">אין כרגע לקוחות בסטטוס "שולם" ברשימת הגבייה.</div>`;
-      } else {
-        previewEl.innerHTML = paidItems.map(it => {
-          const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
-          const areaStr = normalizeRegion(prof.area) ? ` • ${normalizeRegion(prof.area)}` : '';
-          return `
-            <div class="handover-item-row">
-              <strong>${escHtml(it.client)}</strong>
-              <span style="color:var(--muted);">${escHtml(it.displayMonth)} • ${termLabel(prof.term || 'CASH')}${escHtml(areaStr)}</span>
-            </div>
-          `;
-        }).join('');
-      }
+      previewEl.innerHTML = !paidItems.length
+        ? `<div style="color:var(--muted); font-size:0.84rem;">אין כרגע לקוחות בסטטוס "שולם" ברשימת הגבייה.</div>`
+        : paidItems.map(it => {
+            const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
+            const areaStr = normalizeRegion(prof.area) ? ` • ${normalizeRegion(prof.area)}` : '';
+            return `<div class="handover-item-row"><strong>${escHtml(it.client)}</strong><span style="color:var(--muted);">${escHtml(it.displayMonth)} • ${termLabel(prof.term || 'CASH')}${escHtml(areaStr)}</span></div>`;
+          }).join('');
       document.getElementById('handoverOverlay').classList.add('open');
     }
 
     function confirmHandover() {
-      const recipient = document.getElementById('handoverRecipient').value.trim();
+      const recipient = cleanText(document.getElementById('handoverRecipient').value);
       const handoverDate = document.getElementById('handoverDate').value || db.simDate || todayIso();
-      if (!recipient) {
-        alert('נא להזין לידי מי נמסרה הגבייה.');
-        return;
-      }
-
+      if (!recipient) { alert('נא להזין לידי מי נמסרה הגבייה.'); return; }
       const paidItems = db.items.filter(it => it.checks && it.checks.paid).sort(sortByPaymentPriority);
-      if (!paidItems.length) {
-        alert('אין לקוחות בסטטוס "שולם" למסירה.');
-        return;
-      }
+      if (!paidItems.length) { alert('אין לקוחות בסטטוס "שולם" למסירה.'); return; }
 
       const report = {
         id: 'handover_' + Date.now(),
         recipient,
         handoverDate,
-        createdAt: new Date().toISOString(),
         entries: paidItems.map(it => {
           const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
           return {
@@ -1730,104 +1174,65 @@
             area: normalizeRegion(prof.area),
             month: it.displayMonth,
             term: termLabel(prof.term || 'CASH'),
-            notes: it.notes || '',
-            paymentMethod: it.paymentMethod || 'NONE'
+            notes: it.notes || ''
           };
         })
       };
 
-      if (!Array.isArray(db.handoverReports)) db.handoverReports = [];
       db.handoverReports.unshift(report);
-
       const paidIds = new Set(paidItems.map(x => x.id));
       db.items = db.items.filter(x => !paidIds.has(x.id));
-
       saveDb();
       render();
       closeModal('handoverOverlay');
-      showToast(`נמסרו ${paidItems.length} לקוחות משולמים לידי ${recipient} והוסרו מהרשימה`);
+      showToast(`נמסרו ${paidItems.length} לקוחות משולמים לידי ${recipient}`);
       openHandoverReportsModal();
     }
 
     function openHandoverReportsModal() {
       const wrap = document.getElementById('handoverReportsList');
-      const reports = Array.isArray(db.handoverReports) ? db.handoverReports : [];
-
-      if (!reports.length) {
-        wrap.innerHTML = `<div style="color:var(--muted); padding:10px 0;">עדיין לא הופקו דוחות מסירה.</div>`;
-      } else {
-        wrap.innerHTML = reports.map(rep => {
-          const linesHtml = (rep.entries || []).map(e =>
-            `<div style="font-size:0.83rem; padding:3px 0; border-bottom:1px dashed var(--border);">
-              <b>${escHtml(e.client)}</b> — ${escHtml(e.month)} (${escHtml(e.term)}${e.area ? ' • ' + escHtml(e.area) : ''})
-            </div>`
-          ).join('');
-
-          return `
-            <div class="report-card">
-              <div class="report-card-head">
-                <div>
-                  <div class="report-card-title">נמסר לידי: ${escHtml(rep.recipient)}</div>
-                  <div class="report-card-meta">תאריך מסירה: ${fmtIl(rep.handoverDate)} • ${(rep.entries || []).length} לקוחות שולמו</div>
+      wrap.innerHTML = !db.handoverReports.length
+        ? `<div style="color:var(--muted); padding:10px 0;">עדיין לא הופקו דוחות מסירה.</div>`
+        : db.handoverReports.map(rep => {
+            const linesHtml = (rep.entries || []).map(e =>
+              `<div style="font-size:0.83rem; padding:3px 0; border-bottom:1px dashed var(--border);"><b>${escHtml(e.client)}</b> — ${escHtml(e.month)} (${escHtml(e.term)}${e.area ? ' • ' + escHtml(e.area) : ''})</div>`
+            ).join('');
+            return `
+              <div class="report-card">
+                <div class="report-card-head">
+                  <div>
+                    <div class="report-card-title">נמסר לידי: ${escHtml(rep.recipient)}</div>
+                    <div class="report-card-meta">תאריך מסירה: ${fmtIl(rep.handoverDate)} • ${(rep.entries || []).length} לקוחות</div>
+                  </div>
+                  <button type="button" class="u-btn excel-export" onclick="exportHandoverReportExcel('${escAttr(rep.id)}')">הורד דוח אקסל</button>
                 </div>
-                <button type="button" class="u-btn excel-export" onclick="exportHandoverReportExcel('${escAttr(rep.id)}')">הורד דוח אקסל</button>
+                <div>${linesHtml}</div>
               </div>
-              <div>${linesHtml}</div>
-            </div>
-          `;
-        }).join('');
-      }
+            `;
+          }).join('');
       document.getElementById('handoverReportsOverlay').classList.add('open');
     }
 
-    async function exportHandoverReportExcel(reportId) {
-      const rep = (db.handoverReports || []).find(r => r.id === reportId);
+    function exportHandoverReportExcel(reportId) {
+      const rep = db.handoverReports.find(r => r.id === reportId);
       if (!rep) return;
-
-      const workbook = new ExcelJS.Workbook();
-      const sheet = workbook.addWorksheet('דוח מסירת גבייה', {
-        views: [{ rightToLeft: true }]
-      });
-
-      sheet.addRow(['נמסר לידי:', rep.recipient, 'תאריך מסירה:', fmtIl(rep.handoverDate)]);
-      sheet.addRow([]);
-
-      sheet.columns = [
-        { header: 'שם לקוח', key: 'client', width: 22 },
-        { header: 'אזור', key: 'area', width: 14 },
-        { header: 'חודש', key: 'month', width: 16 },
-        { header: 'תנאי תשלום', key: 'term', width: 14 },
-        { header: 'סטטוס', key: 'status', width: 12 },
-        { header: 'הערות', key: 'notes', width: 22 }
+      const rows = [
+        ['נמסר לידי:', rep.recipient, 'תאריך מסירה:', fmtIl(rep.handoverDate)],
+        [],
+        ['שם לקוח', 'אזור', 'חודש', 'תנאי תשלום', 'סטטוס', 'הערות'],
+        ...(rep.entries || []).map(e => [e.client, e.area || '', e.month, e.term, 'שולם', e.notes || ''])
       ];
-
-      for (const e of (rep.entries || [])) {
-        sheet.addRow({
-          client: e.client,
-          area: e.area || '',
-          month: e.month,
-          term: e.term,
-          status: 'שולם',
-          notes: e.notes || ''
-        });
-      }
-
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `handover-${rep.handoverDate}.xlsx`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!dir'] = 'rtl';
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'דוח מסירת גבייה');
+      XLSX.writeFile(wb, `handover-${rep.handoverDate}.xlsx`);
       showToast('דוח המסירה ירד לאקסל');
     }
 
     function render() {
       renderFilterAreaButtons();
-      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      const q = cleanText(document.getElementById('searchBox').value).toLowerCase();
       const selectedArea = db.areaFilter || 'ALL';
       let cDue = 0, cWait = 0, cPaid = 0;
 
@@ -1853,13 +1258,11 @@
           if (selectedArea !== 'ALL' && clientArea !== selectedArea) return false;
           if (db.cashOnly && clientTerm !== 'CASH') return false;
           if (!q) return true;
-          const methodText = it.paymentMethod === 'CHECK' ? 'שיק' : it.paymentMethod === 'TRANSFER' ? 'העברה בנקאית' : '';
           return (
             it.client.toLowerCase().includes(q) ||
             it.displayMonth.toLowerCase().includes(q) ||
             it.notes.toLowerCase().includes(q) ||
             clientArea.toLowerCase().includes(q) ||
-            methodText.includes(q) ||
             termLabel(clientTerm).includes(q)
           );
         })
@@ -1867,7 +1270,7 @@
 
       const el = document.getElementById('cardsList');
       if (!list.length) {
-        el.innerHTML = `<div class="empty">אין רשומות להצגה בסינון הנוכחי.<br/>לחץ למעלה על <b>סריקת תמונה (OCR)</b> או <b>ייבוא אקסל</b> כדי להוסיף נתונים.</div>`;
+        el.innerHTML = `<div class="empty">אין רשומות להצגה בסינון הנוכחי.<br/>לחץ על <b>נקה סינונים</b> או על <b>ייבוא אקסל</b> להוספת נתונים.</div>`;
         return;
       }
 
@@ -1875,8 +1278,6 @@
         const st = statusOf(it);
         const prof = db.profiles[it.client] || { term: 'CASH', phone: '', area: '' };
         const term = prof.term || 'CASH';
-        const termText = `${termLabel(term)} ↻`;
-        const method = it.paymentMethod || 'NONE';
         const areaVal = normalizeRegion(prof.area);
 
         const pill = st === 'paid'
@@ -1885,9 +1286,7 @@
             ? `<span class="pill pill-due">לגבייה • ${fmtIl(it.alertDate)}</span>`
             : `<span class="pill pill-wait">בהמתנה • ${fmtIl(it.alertDate)}</span>`;
 
-        const areaPill = areaVal
-          ? `<span class="pill pill-area">אזור: ${escHtml(areaVal)}</span>`
-          : '';
+        const areaPill = areaVal ? `<span class="pill pill-area">אזור: ${escHtml(areaVal)}</span>` : '';
 
         const stepsHtml = STEPS.map(s => {
           const on = !!it.checks[s.k];
@@ -1900,9 +1299,6 @@
           ? `<button type="button" class="area-choice-btn clear-btn" onclick="setClientArea('${escAttr(it.client)}', '')">✕</button>`
           : '');
 
-        const safeDomId = 'proof_' + it.id.replace(/[^a-zA-Z0-9\u0590-\u05FF]/g, '_');
-        const uploadLabel = method === 'TRANSFER' ? 'העלה טופס העברה' : 'צלם / העלה שיק';
-
         return `
           <div class="card st-${st}">
             <div class="card-head">
@@ -1914,7 +1310,7 @@
                   ${pill}
                 </div>
               </div>
-              <button class="term-chip ${termCssClass(term)}" onclick="flipTerm('${escAttr(it.client)}')">${termText}</button>
+              <button class="term-chip ${termCssClass(term)}" onclick="flipTerm('${escAttr(it.client)}')">${termLabel(term)} ↻</button>
             </div>
             ${it.notes ? `<div class="c-note">${escHtml(it.notes)}</div>` : ''}
             <div class="card-area-bar">
@@ -1922,25 +1318,6 @@
               <div class="area-btn-group">${areaButtonsHtml}</div>
             </div>
             <div class="steps-grid">${stepsHtml}</div>
-
-            <div class="proof-box">
-              <div class="proof-controls">
-                <select class="proof-select" onchange="setPaymentMethod('${escAttr(it.id)}', this.value)">
-                  <option value="NONE" ${method === 'NONE' ? 'selected' : ''}>אסמכתא: ללא</option>
-                  <option value="CHECK" ${method === 'CHECK' ? 'selected' : ''}>שיק (צילום)</option>
-                  <option value="TRANSFER" ${method === 'TRANSFER' ? 'selected' : ''}>העברה בנקאית</option>
-                </select>
-                <label class="proof-upload-btn" for="${safeDomId}">${uploadLabel}</label>
-                <input type="file" id="${safeDomId}" accept="image/*" capture="environment" hidden onchange="handleProofUpload('${escAttr(it.id)}', this)" />
-              </div>
-              ${it.proofImage ? `
-                <div class="proof-preview">
-                  <img src="${it.proofImage}" class="proof-thumb" title="לחץ להגדלה" onclick="openProofPreview('${escAttr(it.id)}')" />
-                  <button class="proof-del" onclick="removeProof('${escAttr(it.id)}')">הסר תמונה</button>
-                </div>
-              ` : `<span style="font-size:0.78rem; color:var(--muted);">אין צילום מצורף</span>`}
-            </div>
-
             <div class="card-foot">
               <input type="tel" class="phone-box" placeholder="טלפון לוואטסאפ" value="${escAttr(prof.phone || '')}" onchange="setPhone('${escAttr(it.client)}', this.value)" />
               <button class="wa-btn" onclick="openWhatsApp('${escAttr(it.id)}')">וואטסאפ</button>
@@ -1951,27 +1328,34 @@
       }).join('');
     }
 
-    function mergeRecords(records, defaultTerm, defaultArea) {
+    function mergeRecords(records, defaultTerm, defaultArea, sourceLabel = 'ייבוא אקסל') {
       const map = new Map(db.items.map(x => [x.id, x]));
       const cleanDefaultArea = normalizeRegion(defaultArea);
-      let added = 0, skipped = 0;
+      let totalRead = 0, added = 0, updated = 0;
 
       for (const r of records) {
-        const client = String(r.client || '').trim();
-        const rawMonth = String(r.rawMonth || '').trim();
-        const notes = String(r.notes || '').trim();
+        const client = cleanText(r.client);
+        const rawMonth = cleanText(r.rawMonth);
+        const notes = cleanText(r.notes);
         if (!client || !rawMonth) continue;
+        totalRead++;
 
         if (!db.profiles[client]) {
           db.profiles[client] = { term: defaultTerm, phone: '', area: cleanDefaultArea };
         } else if (cleanDefaultArea && !normalizeRegion(db.profiles[client].area)) {
           db.profiles[client].area = cleanDefaultArea;
         }
+
         const item = makeItem(client, rawMonth, notes);
         if (map.has(item.id)) {
           const ex = map.get(item.id);
-          if (notes && notes !== ex.notes) ex.notes = notes;
-          skipped++;
+          ex.client = item.client;
+          ex.rawMonth = item.rawMonth;
+          ex.displayMonth = item.displayMonth;
+          ex.alertDate = item.alertDate;
+          if (notes) ex.notes = notes;
+          map.set(item.id, ex);
+          updated++;
         } else {
           map.set(item.id, item);
           added++;
@@ -1981,283 +1365,10 @@
       db.items = Array.from(map.values());
       refreshDates();
       saveDb();
+      resetAllFiltersState(false);
       render();
       checkMonthlyAlert(false);
-      showToast(`נוספו ${added} רשומות (${skipped} קיימות נשמרו ללא כפילות)`);
-    }
-
-    function isNoiseOrHeaderLine(line) {
-      const clean = String(line || '').trim();
-      if (!clean || clean.length < 2) return true;
-      if (
-        clean.includes('שם לקוח') ||
-        clean.includes('חודש') ||
-        clean.includes('הערות') ||
-        clean.includes('הערת') ||
-        clean === 'לקוח' ||
-        clean === 'שם'
-      ) return true;
-      const hebChars = (clean.match(/[\u0590-\u05FF]/g) || []).length;
-      if (hebChars < 2) return true;
-      return false;
-    }
-
-    function isRowUnclear(client, month) {
-      const c = String(client || '').trim();
-      const m = String(month || '').trim();
-      const hebLetters = (c.match(/[\u0590-\u05FF]/g) || []).length;
-      if (!c || hebLetters < 2) return true;
-      if (!m) return true;
-      return false;
-    }
-
-    function parseOcrTextToRows(text) {
-      const lines = (text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-      const variantKeys = Object.keys(MONTH_VARIANTS).sort((a, b) => b.length - a.length);
-      const rows = [];
-      const seenKeys = new Set();
-
-      for (const line of lines) {
-        if (isNoiseOrHeaderLine(line)) continue;
-        let month = '';
-        let rest = line;
-
-        for (const v of variantKeys) {
-          const re = new RegExp(`(^|\\s)${v}(?=\\s|$)`);
-          const mMatch = rest.match(re);
-          if (mMatch) {
-            month = MONTH_VARIANTS[v];
-            rest = rest.replace(mMatch[0], ' ').replace(/\s+/g, ' ').trim();
-            break;
-          }
-        }
-        if (!month) {
-          for (const v of variantKeys) {
-            const idx = rest.indexOf(v);
-            if (idx !== -1) {
-              month = MONTH_VARIANTS[v];
-              rest = (rest.slice(0, idx) + ' ' + rest.slice(idx + v.length)).replace(/\s+/g, ' ').trim();
-              break;
-            }
-          }
-        }
-        if (!month) {
-          const nis = rest.match(/\d+\s*₪/);
-          if (nis) {
-            month = nis[0];
-            rest = rest.replace(nis[0], '').replace(/\s+/g, ' ').trim();
-          }
-        }
-
-        const clientName = rest || line;
-        if (isNoiseOrHeaderLine(clientName) && !month) continue;
-
-        const looksMerged = clientName.length > 34;
-        const unclear = isRowUnclear(clientName, month) || looksMerged;
-
-        const dedupKey = `${clientName}__${month}`;
-        if (seenKeys.has(dedupKey)) continue;
-        seenKeys.add(dedupKey);
-
-        rows.push({
-          client: clientName,
-          month,
-          note: '',
-          unclear
-        });
-      }
-      return rows.length ? rows : [{ client: '', month: '', note: '', unclear: true }];
-    }
-
-    function updateOcrSummaryBar() {
-      const trs = Array.from(document.querySelectorAll('#ocrTbody tr'));
-      const totalTableRows = trs.length;
-      const existingCount = db.items.length;
-      const countBar = document.getElementById('ocrCountBar');
-      if (countBar) {
-        countBar.innerHTML = `
-          <span>בטבלה שהעלית יש <b>${totalTableRows}</b> שורות</span>
-          <span>ברשימת הגבייה כרגע: <b>${existingCount}</b> רשומות</span>
-        `;
-      }
-
-      const unclearNames = [];
-      trs.forEach(tr => {
-        const c = tr.querySelector('.ocr-c').value.trim();
-        const m = tr.querySelector('.ocr-m').value.trim();
-        const bad = isRowUnclear(c, m) || c.length > 34;
-        tr.classList.toggle('unclear-row', bad);
-        if (bad) {
-          unclearNames.push(c ? `'${c}'` : 'שורה ללא שם');
-        }
-      });
-
-      const reportEl = document.getElementById('ocrReportBox');
-      if (!reportEl) return;
-      if (unclearNames.length > 0) {
-        reportEl.classList.add('warn');
-        const previewNames = unclearNames.slice(0, 4).join(', ');
-        const extra = unclearNames.length > 4 ? ` ועוד ${unclearNames.length - 4}` : '';
-        reportEl.textContent = `התראה: השורה של ${previewNames}${extra} אינה ברורה או ארוכה מדי — אנא הזן/תקן ידנית פרטים חסרים (או מחק את השורה).`;
-      } else {
-        reportEl.classList.remove('warn');
-        reportEl.textContent = `כל ${totalTableRows} השורות זוהו עם שם לקוח וחודש/סכום — מוכנות להוספה.`;
-      }
-    }
-
-    function addOcrRow(client, month, unclear = false) {
-      const tbody = document.getElementById('ocrTbody');
-      const tr = document.createElement('tr');
-      if (unclear || isRowUnclear(client, month) || String(client || '').trim().length > 34) {
-        tr.classList.add('unclear-row');
-      }
-      tr.innerHTML = `
-        <td><input type="text" class="ocr-c" value="${escAttr(client)}" placeholder="שם לקוח" oninput="updateOcrSummaryBar()" /></td>
-        <td><input type="text" class="ocr-m" value="${escAttr(month)}" placeholder="חודש / סכום" oninput="updateOcrSummaryBar()" /></td>
-        <td><button class="row-remove" onclick="this.closest('tr').remove(); updateOcrSummaryBar();">✕</button></td>
-      `;
-      tbody.appendChild(tr);
-      updateOcrSummaryBar();
-    }
-
-    function loadHtmlImage(file) {
-      return new Promise((resolve, reject) => {
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(url);
-          resolve(img);
-        };
-        img.onerror = (err) => {
-          URL.revokeObjectURL(url);
-          reject(err);
-        };
-        img.src = url;
-      });
-    }
-
-    function enhanceContrastForOcr(ctx, width, height) {
-      const imgData = ctx.getImageData(0, 0, width, height);
-      const data = imgData.data;
-
-      for (let i = 0; i < data.length; i += 4) {
-        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        const val = lum > 138 ? 255 : 0;
-        data[i] = val;
-        data[i + 1] = val;
-        data[i + 2] = val;
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    function sliceCanvasToDataUrl(img, sy, sh, overlap = 85, cropNotesColumn = true) {
-      const startY = Math.max(0, sy - overlap);
-      const endY = Math.min(img.naturalHeight, sy + sh + overlap);
-      const cropH = Math.max(1, endY - startY);
-      const sourceX = 0;
-      const sourceW = cropNotesColumn ? Math.max(1, Math.round(img.naturalWidth * 0.84)) : img.naturalWidth;
-      const scale = sourceW > 1800 ? 1800 / sourceW : 1;
-
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(sourceW * scale);
-      canvas.height = Math.round(cropH * scale);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, sourceX, startY, sourceW, cropH, 0, 0, canvas.width, canvas.height);
-      enhanceContrastForOcr(ctx, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.92);
-    }
-
-    async function processImageFile(file) {
-      if (!file) return;
-      const st = document.getElementById('statusLine');
-      const old = st.textContent;
-      st.textContent = 'מנקה צבעים, מסיר עמודת הערות וסורק תמונה בעברית (OCR)...';
-      showToast('מנקה צבעים והערות וסורק...');
-
-      try {
-        const img = await loadHtmlImage(file);
-        const w = img.naturalWidth || img.width || 0;
-        const h = img.naturalHeight || img.height || 0;
-        if (!w || !h) {
-          alert('לא הצלחתי לטעון את התמונה או שהקובץ ריק.');
-          return;
-        }
-
-        const isLongImage = h > 950;
-        let combinedText = '';
-
-        if (!isLongImage) {
-          const cleanedUrl = sliceCanvasToDataUrl(img, 0, h, 0, true);
-          const singleRes = await Tesseract.recognize(cleanedUrl, 'heb');
-          combinedText = (singleRes.data && singleRes.data.text) || '';
-          const quickRows = parseOcrTextToRows(combinedText);
-          if ((!combinedText.trim() || quickRows.length <= 2) && h > 420) {
-            const sliceH = Math.floor(h / 2);
-            const parts = [];
-            for (let y = 0; y < h; y += sliceH) {
-              const partUrl = sliceCanvasToDataUrl(img, y, Math.min(sliceH, h - y), 70, true);
-              const partRes = await Tesseract.recognize(partUrl, 'heb');
-              if (partRes.data && partRes.data.text) parts.push(partRes.data.text);
-            }
-            combinedText = parts.join('\n');
-          }
-        } else {
-          const sliceHeight = 380;
-          const totalSlices = Math.ceil(h / sliceHeight);
-          const parts = [];
-          for (let i = 0; i < totalSlices; i++) {
-            const sy = i * sliceHeight;
-            const sh = Math.min(sliceHeight, h - sy);
-            st.textContent = `סורק תמונה ארוכה — חלק ${i + 1} מתוך ${totalSlices}...`;
-            const sliceUrl = sliceCanvasToDataUrl(img, sy, sh, 85, true);
-            const sliceRes = await Tesseract.recognize(sliceUrl, 'heb');
-            if (sliceRes.data && sliceRes.data.text) parts.push(sliceRes.data.text);
-          }
-          combinedText = parts.join('\n');
-        }
-
-        const rows = parseOcrTextToRows(combinedText);
-        const tbody = document.getElementById('ocrTbody');
-        tbody.innerHTML = '';
-        rows.forEach(r => addOcrRow(r.client, r.month, r.unclear));
-        updateOcrSummaryBar();
-
-        const unclearCount = rows.filter(r => r.unclear).length;
-        if (unclearCount > 0) {
-          showToast(`בטבלה זוהו ${rows.length} שורות (${unclearCount} לא ברורות להשלמה)`);
-        } else {
-          showToast(`בטבלה שהעלית יש ${rows.length} שורות`);
-        }
-
-        draftAreas.ocr = normalizeRegion(db.areaFilter);
-        renderChoiceAreaButtons('ocrAreaButtons', draftAreas.ocr, "setDraftArea.bind(null, 'ocr')", true);
-        document.getElementById('ocrOverlay').classList.add('open');
-      } catch (e) {
-        alert('שגיאה בטעינה או בסריקה של התמונה. נסה להעלות שוב או לצלם מחדש.');
-      } finally {
-        st.textContent = old;
-      }
-    }
-
-    document.getElementById('imgInput').addEventListener('change', async (e) => {
-      const f = e.target.files[0];
-      e.target.value = '';
-      if (f) await processImageFile(f);
-    });
-
-    function confirmOcrRows() {
-      const trs = Array.from(document.querySelectorAll('#ocrTbody tr'));
-      const records = trs.map(tr => ({
-        client: tr.querySelector('.ocr-c').value,
-        rawMonth: tr.querySelector('.ocr-m').value,
-        notes: ''
-      }));
-      const term = document.getElementById('ocrTermSelect').value;
-      const area = draftAreas.ocr;
-      closeModal('ocrOverlay');
-      mergeRecords(records, term, area);
+      showToast(`${sourceLabel}: נקראו ${totalRead} שורות | נוספו ${added} | עודכנו ${updated}`);
     }
 
     document.getElementById('xlsInput').addEventListener('change', async (e) => {
@@ -2268,12 +1379,10 @@
       const wb = XLSX.read(buf, { type: 'array' });
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-      if (!rows || rows.length < 2) {
-        alert('לא נמצאו נתונים בקובץ.');
-        return;
-      }
-      xlsHeaders = rows[0].map((h, i) => String(h || '').trim() || `עמודה ${i + 1}`);
-      xlsRows = rows.slice(1).filter(r => r.some(c => String(c || '').trim() !== ''));
+      if (!rows || rows.length < 2) { alert('לא נמצאו נתונים בקובץ.'); return; }
+
+      xlsHeaders = rows[0].map((h, i) => cleanText(h) || `עמודה ${i + 1}`);
+      xlsRows = rows.slice(1).filter(r => r.some(c => cleanText(c) !== ''));
 
       const opts = (none) => (none ? `<option value="-1">-- ללא --</option>` : '') +
         xlsHeaders.map((h, i) => `<option value="${i}">${escHtml(h)}</option>`).join('');
@@ -2289,7 +1398,7 @@
       if (mi >= 0) document.getElementById('mapMonth').value = String(mi);
       document.getElementById('mapNotes').value = ni >= 0 ? String(ni) : '-1';
 
-      draftAreas.xls = normalizeRegion(db.areaFilter);
+      draftAreas.xls = '';
       renderChoiceAreaButtons('mapAreaButtons', draftAreas.xls, "setDraftArea.bind(null, 'xls')", true);
       document.getElementById('xlsOverlay').classList.add('open');
     });
@@ -2306,13 +1415,13 @@
         notes: ni >= 0 ? r[ni] : ''
       }));
       closeModal('xlsOverlay');
-      mergeRecords(records, term, area);
+      mergeRecords(records, term, area, 'ייבוא אקסל');
     }
 
     function openAddModal() {
       document.getElementById('addClient').value = '';
       document.getElementById('addMonth').value = '';
-      draftAreas.add = normalizeRegion(db.areaFilter);
+      draftAreas.add = '';
       renderChoiceAreaButtons('addAreaButtons', draftAreas.add, "setDraftArea.bind(null, 'add')", true);
       document.getElementById('addNote').value = '';
       document.getElementById('addTerm').value = 'CASH';
@@ -2320,7 +1429,7 @@
     }
 
     function onAddClientInput() {
-      const c = document.getElementById('addClient').value.trim();
+      const c = cleanText(document.getElementById('addClient').value);
       if (c && db.profiles[c]) {
         if (db.profiles[c].term) document.getElementById('addTerm').value = db.profiles[c].term;
         const savedArea = normalizeRegion(db.profiles[c].area);
@@ -2332,46 +1441,36 @@
     }
 
     function confirmManualAdd() {
-      const client = document.getElementById('addClient').value.trim();
-      const rawMonth = document.getElementById('addMonth').value.trim();
+      const client = cleanText(document.getElementById('addClient').value);
+      const rawMonth = cleanText(document.getElementById('addMonth').value);
       const area = normalizeRegion(draftAreas.add);
-      const notes = document.getElementById('addNote').value.trim();
+      const notes = cleanText(document.getElementById('addNote').value);
       const term = document.getElementById('addTerm').value;
-      if (!client || !rawMonth) {
-        alert('נא למלא שם לקוח וחודש.');
-        return;
-      }
+      if (!client || !rawMonth) { alert('נא למלא שם לקוח וחודש.'); return; }
       db.profiles[client] = {
         ...(db.profiles[client] || { phone: '', area: '' }),
         term,
         area: area || normalizeRegion(db.profiles[client] && db.profiles[client].area)
       };
       closeModal('addOverlay');
-      mergeRecords([{ client, rawMonth, notes }], term, area);
+      mergeRecords([{ client, rawMonth, notes }], term, area, 'הוספה ידנית');
     }
 
     function renderProfilesList() {
       const container = document.getElementById('profilesList');
-      const allClients = Array.from(new Set([
-        ...Object.keys(db.profiles),
-        ...db.items.map(it => it.client)
-      ])).sort((a, b) => a.localeCompare(b, 'he'));
-
+      const allClients = Array.from(new Set([...Object.keys(db.profiles), ...db.items.map(it => it.client)]))
+        .sort((a, b) => a.localeCompare(b, 'he'));
       if (!allClients.length) {
         container.innerHTML = '<div style="color:var(--muted); padding:10px 0;">עדיין לא נוספו לקוחות.</div>';
         return;
       }
-
       container.innerHTML = allClients.map(c => {
         const prof = db.profiles[c] || { term: 'CASH', area: '' };
         const t = prof.term || 'CASH';
         const a = normalizeRegion(prof.area);
         const regBtns = REGIONS.map(r =>
           `<button type="button" class="area-choice-btn ${a === r ? 'active' : ''}" onclick="setClientArea('${escAttr(c)}', '${escAttr(r)}')">${r}</button>`
-        ).join('') + (a
-          ? `<button type="button" class="area-choice-btn clear-btn" onclick="setClientArea('${escAttr(c)}', '')">✕</button>`
-          : '');
-
+        ).join('') + (a ? `<button type="button" class="area-choice-btn clear-btn" onclick="setClientArea('${escAttr(c)}', '')">✕</button>` : '');
         return `
           <div class="profile-row">
             <strong>${escHtml(c)}</strong>
@@ -2397,94 +1496,31 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    async function exportExcelWithImages() {
-      if (!db.items.length) {
-        alert('אין רשומות לייצוא.');
-        return;
-      }
-      showToast('מכין קובץ אקסל עם תמונות...');
-
-      const workbook = new ExcelJS.Workbook();
-      const sheet = workbook.addWorksheet('מעקב גבייה', {
-        views: [{ rightToLeft: true }]
-      });
-
-      sheet.columns = [
-        { header: 'שם לקוח', key: 'client', width: 22 },
-        { header: 'אזור', key: 'area', width: 16 },
-        { header: 'חודש', key: 'month', width: 16 },
-        { header: 'תנאי תשלום', key: 'term', width: 14 },
-        { header: 'סטטוס', key: 'status', width: 14 },
-        { header: 'תאריך יעד', key: 'alertDate', width: 14 },
-        { header: 'הערות', key: 'notes', width: 24 },
-        { header: 'אמצעי תשלום', key: 'method', width: 16 },
-        { header: 'צילום שיק / העברה', key: 'proof', width: 24 }
+    function exportExcel() {
+      if (!db.items.length) { alert('אין רשומות לייצוא.'); return; }
+      const sorted = [...db.items].sort(sortByPaymentPriority);
+      const rows = [
+        ['שם לקוח', 'אזור', 'חודש', 'תנאי תשלום', 'סטטוס', 'תאריך יעד', 'הערות'],
+        ...sorted.map(it => {
+          const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
+          const st = statusOf(it);
+          return [
+            it.client,
+            normalizeRegion(prof.area),
+            it.displayMonth,
+            termLabel(prof.term || 'CASH'),
+            st === 'paid' ? 'שולם' : st === 'due' ? 'דורש גבייה' : 'בהמתנה',
+            fmtIl(it.alertDate),
+            it.notes || ''
+          ];
+        })
       ];
-
-      const headerRow = sheet.getRow(1);
-      headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      headerRow.fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FF0F172A' }
-      };
-      headerRow.height = 26;
-
-      const sortedItems = [...db.items].sort(sortByPaymentPriority);
-
-      for (let i = 0; i < sortedItems.length; i++) {
-        const it = sortedItems[i];
-        const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
-        const st = statusOf(it);
-        const stLabel = st === 'paid' ? 'שולם' : st === 'due' ? 'דורש גבייה' : 'בהמתנה';
-        const methodLabel = it.paymentMethod === 'CHECK'
-          ? 'שיק'
-          : it.paymentMethod === 'TRANSFER'
-            ? 'העברה בנקאית'
-            : 'ללא';
-
-        const rowIndex = i + 2;
-        const row = sheet.addRow({
-          client: it.client,
-          area: normalizeRegion(prof.area),
-          month: it.displayMonth,
-          term: termLabel(prof.term || 'CASH'),
-          status: stLabel,
-          alertDate: fmtIl(it.alertDate),
-          notes: it.notes || '',
-          method: methodLabel,
-          proof: it.proofImage ? '' : 'אין צילום'
-        });
-
-        row.alignment = { vertical: 'middle', horizontal: 'right', wrapText: true };
-
-        if (it.proofImage && it.proofImage.startsWith('data:image/')) {
-          row.height = 95;
-          const ext = it.proofImage.includes('image/png') ? 'png' : 'jpeg';
-          const imageId = workbook.addImage({
-            base64: it.proofImage,
-            extension: ext
-          });
-          sheet.addImage(imageId, {
-            tl: { col: 8.1, row: rowIndex - 0.9 },
-            ext: { width: 135, height: 115 }
-          });
-        } else {
-          row.height = 24;
-        }
-      }
-
-      const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `debt-collection-${db.simDate}.xlsx`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('קובץ האקסל עם התמונות ירד בהצלחה');
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!dir'] = 'rtl';
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'מעקב גבייה');
+      XLSX.writeFile(wb, `debt-collection-${db.simDate}.xlsx`);
+      showToast('קובץ האקסל ירד בהצלחה');
     }
 
     function checkMonthlyAlert(forceNotify) {
@@ -2497,10 +1533,7 @@
         const cashDue = dueItems.filter(it => ((db.profiles[it.client] && db.profiles[it.client].term) || 'CASH') === 'CASH').length;
         const net90Due = dueItems.filter(it => ((db.profiles[it.client] && db.profiles[it.client].term) || 'CASH') === 'NET90').length;
         const net120Due = dueItems.filter(it => ((db.profiles[it.client] && db.profiles[it.client].term) || 'CASH') === 'NET120').length;
-        const summaryParts = `${cashDue} מזומן, ${net90Due} שוטף 90, ${net120Due} שוטף 120`;
-        textEl.textContent = isFirstDay
-          ? `1 לחודש — התראת גבייה: ${dueItems.length} רשומות לגבייה (${summaryParts}).`
-          : `ממתינים לגבייה: ${dueItems.length} רשומות (${summaryParts}).`;
+        textEl.textContent = `רשומות לגבייה: ${dueItems.length} (${cashDue} מזומן, ${net90Due} שוטף 90, ${net120Due} שוטף 120).`;
         banner.classList.add('show');
       } else {
         banner.classList.remove('show');
@@ -2515,65 +1548,40 @@
 
     async function enableMobileNotifications() {
       if (!('Notification' in window)) {
-        alert('הדפדפן אינו תומך בהתראות מערכת; השתמש בכפתור "תזכורת 1 לחודש ליומן" לקבלת התראה לנייד.');
+        alert('הדפדפן אינו תומך בהתראות מערכת; השתמש ב"תזכורת 1 לחודש ליומן".');
         return;
       }
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
-        const dueCount = db.items.filter(it => statusOf(it) === 'due').length;
-        sendMobileNotification(dueCount);
-        showToast('התראות לנייד מופעלות (1 לחודש)');
-      } else {
-        alert('לא אושרה הרשאת התראות בדפדפן. מומלץ ללחוץ על "תזכורת 1 לחודש ליומן" כדי לקבל התראה קבועה לטלפון.');
+        sendMobileNotification(db.items.filter(it => statusOf(it) === 'due').length);
+        showToast('התראות לנייד מופעלות');
       }
     }
 
     function sendMobileNotification(dueCount) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const body = dueCount > 0
-        ? `הגיע ה-1 לחודש: יש ${dueCount} לקוחות הממתינים לגבייה (מזומן תחילה, ולאחר מכן שוטף 90 ושוטף 120).`
-        : 'הגיע ה-1 לחודש — היכנס למעקב גבייה חכם לבדיקת יתרות.';
+        ? `יש ${dueCount} לקוחות הממתינים לגבייה.`
+        : 'היכנס למעקב גבייה חכם לבדיקת יתרות.';
       try {
-        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.ready.then(reg => {
-            reg.showNotification('מעקב גבייה חכם — 1 לחודש', {
-              body,
-              icon: 'icon.svg',
-              tag: 'monthly-collection-1st'
-            });
-          });
-        } else {
-          new Notification('מעקב גבייה חכם — 1 לחודש', { body, icon: 'icon.svg' });
-        }
+        new Notification('מעקב גבייה חכם', { body, icon: 'icon.svg' });
       } catch (e) {}
     }
 
     function downloadFirstOfMonthCalendar() {
       const now = new Date();
-      let y = now.getFullYear();
-      let m = now.getDate() === 1 ? now.getMonth() : now.getMonth() + 1;
+      let y = now.getFullYear(), m = now.getDate() === 1 ? now.getMonth() : now.getMonth() + 1;
       if (m > 11) { m = 0; y += 1; }
       const pad = n => String(n).padStart(2, '0');
-      const dtStart = `${y}${pad(m + 1)}01T090000`;
-      const dtEnd = `${y}${pad(m + 1)}01T091500`;
-      const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-
       const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Smart Debt Tracker//HE',
-        'BEGIN:VEVENT',
+        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Smart Debt Tracker//HE', 'BEGIN:VEVENT',
         `UID:collection-1st-${Date.now()}@money-collection`,
-        `DTSTAMP:${stamp}`,
-        `DTSTART:${dtStart}`,
-        `DTEND:${dtEnd}`,
+        `DTSTART:${y}${pad(m + 1)}01T090000`, `DTEND:${y}${pad(m + 1)}01T091500`,
         'RRULE:FREQ=MONTHLY;BYMONTHDAY=1',
         'SUMMARY:התראת גבייה חודשית (1 לחודש)',
-        'DESCRIPTION:בדיקת לקוחות מזומן, שוטף 90 ושוטף 120 באפליקציית מעקב גבייה חכם.',
-        'END:VEVENT',
-        'END:VCALENDAR'
+        'DESCRIPTION:בדיקת לקוחות באפליקציית מעקב גבייה חכם.',
+        'END:VEVENT', 'END:VCALENDAR'
       ].join('\r\n');
-
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2600,29 +1608,27 @@
       if (!f) return;
       try {
         const parsed = JSON.parse(await f.text());
-        const cleanAreaFilter = parsed.areaFilter === 'ALL' || REGIONS.includes(parsed.areaFilter)
-          ? parsed.areaFilter
-          : 'ALL';
         const cleanProfiles = {};
         for (const [k, p] of Object.entries(parsed.profiles || {})) {
-          cleanProfiles[k] = {
-            term: p && p.term ? p.term : 'CASH',
-            phone: p && p.phone ? p.phone : '',
+          cleanProfiles[cleanText(k)] = {
+            term: (p && p.term) || 'CASH',
+            phone: (p && p.phone) || '',
             area: normalizeRegion(p && p.area)
           };
         }
         db = {
           simDate: parsed.simDate || todayIso(),
-          tab: parsed.tab || 'due',
-          areaFilter: cleanAreaFilter,
-          cashOnly: !!parsed.cashOnly,
+          tab: 'all',
+          areaFilter: 'ALL',
+          cashOnly: false,
           profiles: cleanProfiles,
-          items: parsed.items || [],
+          items: Array.isArray(parsed.items) ? parsed.items : [],
           handoverReports: Array.isArray(parsed.handoverReports) ? parsed.handoverReports : []
         };
         document.getElementById('simDateInput').value = db.simDate;
         refreshDates();
         saveDb();
+        resetAllFiltersState(false);
         render();
         showToast('הגיבוי שוחזר בהצלחה');
       } catch (err) {
@@ -2631,11 +1637,30 @@
     });
 
     function cleanReset() {
-      if (!confirm('לאפס את רשימת הגבייה ולהתחיל דף ריק לשכפול? (תנאי התשלום והאזורים של הלקוחות יישמרו)')) return;
+      if (!confirm('לאפס את רשימת הגבייה ולהתחיל דף ריק? (תנאי התשלום והאזורים יישמרו)')) return;
       db.items = [];
       saveDb();
+      resetAllFiltersState(false);
       render();
       showToast('הרשימה אופסה; תנאי התשלום והאזורים נשמרו');
+    }
+
+    async function deepCleanCacheAndReset() {
+      if (!confirm('לבצע ניקוי מטמון עמוק (LocalStorage, Cache ו-Service Worker) ולהתחיל דף חדש?')) return;
+      try {
+        localStorage.removeItem(DB_KEY);
+        localStorage.removeItem('smart_debt_tracker_v3');
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+      } catch (e) {}
+      location.reload();
     }
 
     function escHtml(s) {
@@ -2649,24 +1674,10 @@
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
 
-    async function checkWhatsappShare() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('fromShare') !== '1') return;
-      const cache = await caches.open('shared-debt-images-v2');
-      const res = await cache.match('/latest-shared-image');
-      if (!res) return;
-      const blob = await res.blob();
-      const file = new File([blob], 'whatsapp-table.jpg', { type: blob.type || 'image/jpeg' });
-      await cache.delete('/latest-shared-image');
-      window.history.replaceState({}, '', './');
-      await processImageFile(file);
-    }
-
     initAuthGate();
     loadDb();
     render();
     checkMonthlyAlert(false);
-    checkWhatsappShare();
   </script>
 </body>
 </html>
