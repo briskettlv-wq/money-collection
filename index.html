@@ -1530,12 +1530,40 @@
       showToast(`עודכן • סה״כ ברשימה: ${db.items.length}`);
     }
 
-    document.getElementById('xlsInput').addEventListener('change', async (e) => {
+document.getElementById('xlsInput').addEventListener('change', async (e) => {
       const f = e.target.files[0];
       e.target.value = '';
       if (!f) return;
       const buf = await f.arrayBuffer();
       const wb = XLSX.read(buf, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+      if (!rows || rows.length < 2) { alert('לא נמצאו נתונים בקובץ.'); return; }
+
+      xlsHeaders = rows[0].map((h, i) => cleanText(h) || `עמודה ${i + 1}`);
+      xlsRows = rows.slice(1).filter(r => r.some(c => cleanText(c) !== ''));
+
+      // שורת בדיקה — מציגה כמה שורות גולמיות נקראו וכמה נשארו אחרי סינון שורות ריקות
+      showToast(`גיליון "${wb.SheetNames[0]}": גולמיות ${rows.length - 1} | אחרי סינון ${xlsRows.length}`);
+
+      const opts = (none) => (none ? `<option value="-1">-- ללא --</option>` : '') +
+        xlsHeaders.map((h, i) => `<option value="${i}">${escHtml(h)}</option>`).join('');
+
+      document.getElementById('mapClient').innerHTML = opts(false);
+      document.getElementById('mapMonth').innerHTML = opts(false);
+      document.getElementById('mapNotes').innerHTML = opts(true);
+
+      const ci = xlsHeaders.findIndex(h => h.includes('לקוח') || h.includes('שם'));
+      const mi = xlsHeaders.findIndex(h => h.includes('חודש'));
+      const ni = xlsHeaders.findIndex(h => h.includes('הער'));
+      if (ci >= 0) document.getElementById('mapClient').value = String(ci);
+      if (mi >= 0) document.getElementById('mapMonth').value = String(mi);
+      document.getElementById('mapNotes').value = ni >= 0 ? String(ni) : '-1';
+
+      draftAreas.xls = '';
+      renderChoiceAreaButtons('mapAreaButtons', draftAreas.xls, "setDraftArea.bind(null, 'xls')", true);
+      document.getElementById('xlsOverlay').classList.add('open');
+    });
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
       if (!rows || rows.length < 2) { alert('לא נמצאו נתונים בקובץ.'); return; }
