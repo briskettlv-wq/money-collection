@@ -42,6 +42,79 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    body.locked #appShell {
+      display: none;
+    }
+
+    .gate-screen {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    }
+
+    body.locked .gate-screen {
+      display: flex;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    .gate-card h1 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: var(--navy);
+    }
+
+    .gate-card p {
+      margin: 0 0 16px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.2em;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+
+    .gate-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .gate-err {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--red);
+      min-height: 20px;
+    }
+
     .top-bar {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
       color: #fff;
@@ -560,6 +633,12 @@
       font-family: inherit;
     }
 
+    .u-btn.handover-btn {
+      background: var(--primary-soft);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
     .u-btn.excel-export {
       background: var(--green-soft);
       border-color: #86efac;
@@ -717,6 +796,56 @@
       font-family: inherit;
     }
 
+    .handover-preview-list {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .handover-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+
+    .handover-item-row:last-child { border-bottom: none; }
+
+    .report-card {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .report-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .report-card-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+
+    .report-card-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
     .sheet-actions {
       display: flex;
       gap: 8px;
@@ -801,87 +930,142 @@
     }
   </style>
 </head>
-<body>
+<body class="locked">
 
-  <div class="top-bar">
-    <div class="top-row">
-      <div>
-        <h1 class="app-title">מעקב גבייה חכם</h1>
-        <div class="app-sub" id="statusLine">מוכן • תומך בוואטסאפ, סריקת תמונה וצילום שיקים</div>
-      </div>
-      <div class="date-pill">
-        <span>תאריך התראות</span>
-        <input type="date" id="simDateInput" onchange="onDateChange()" />
-      </div>
-    </div>
-
-    <div class="quick-actions">
-      <label class="q-btn accent" for="imgInput">
-        <span>סריקת תמונה (OCR)</span>
-      </label>
-      <input type="file" id="imgInput" accept="image/*" hidden />
-
-      <label class="q-btn" for="xlsInput">
-        <span>ייבוא אקסל / CSV</span>
-      </label>
-      <input type="file" id="xlsInput" accept=".xlsx,.xls,.csv" hidden />
-
-      <button class="q-btn" onclick="openAddModal()">
-        <span>+ הוספה ידנית</span>
-      </button>
+  <div class="gate-screen" id="gateScreen">
+    <div class="gate-card">
+      <h1>מעקב גבייה חכם</h1>
+      <p>הזן קוד גישה לפתיחת המערכת</p>
+      <input type="password" inputmode="numeric" maxlength="12" class="gate-input" id="gateCodeInput" placeholder="••••" onkeydown="if(event.key==='Enter') unlockApp()" />
+      <button type="button" class="gate-btn" onclick="unlockApp()">כניסה לאפליקציה</button>
+      <div class="gate-err" id="gateErr"></div>
     </div>
   </div>
 
-  <div class="container">
-    <div class="monthly-banner" id="monthlyBanner">
-      <span id="monthlyBannerText"></span>
-      <div class="monthly-banner-actions">
-        <button class="u-btn alert-btn" onclick="enableMobileNotifications()">הפעל התראה לנייד</button>
+  <div id="appShell">
+    <div class="top-bar">
+      <div class="top-row">
+        <div>
+          <h1 class="app-title">מעקב גבייה חכם</h1>
+          <div class="app-sub" id="statusLine">מוכן • תומך בוואטסאפ, סריקת תמונה וצילום שיקים</div>
+        </div>
+        <div class="date-pill">
+          <span>תאריך התראות</span>
+          <input type="date" id="simDateInput" onchange="onDateChange()" />
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <label class="q-btn accent" for="imgInput">
+          <span>סריקת תמונה (OCR)</span>
+        </label>
+        <input type="file" id="imgInput" accept="image/*" hidden />
+
+        <label class="q-btn" for="xlsInput">
+          <span>ייבוא אקסל / CSV</span>
+        </label>
+        <input type="file" id="xlsInput" accept=".xlsx,.xls,.csv" hidden />
+
+        <button class="q-btn" onclick="openAddModal()">
+          <span>+ הוספה ידנית</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="monthly-banner" id="monthlyBanner">
+        <span id="monthlyBannerText"></span>
+        <div class="monthly-banner-actions">
+          <button class="u-btn alert-btn" onclick="enableMobileNotifications()">הפעל התראה לנייד</button>
+          <button class="u-btn" onclick="downloadFirstOfMonthCalendar()">תזכורת 1 לחודש ליומן</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi due">
+          <div class="kpi-num" id="kpiDue">0</div>
+          <div class="kpi-lbl">דורש גבייה עכשיו</div>
+        </div>
+        <div class="kpi wait">
+          <div class="kpi-num" id="kpiWait">0</div>
+          <div class="kpi-lbl">בהמתנה למועד</div>
+        </div>
+        <div class="kpi paid">
+          <div class="kpi-num" id="kpiPaid">0</div>
+          <div class="kpi-lbl">שולם</div>
+        </div>
+        <div class="kpi total">
+          <div class="kpi-num" id="kpiTotal">0</div>
+          <div class="kpi-lbl">סה״כ ברשימה</div>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="segmented">
+          <button class="seg-btn active" data-tab="due" onclick="setTab('due')">לגבייה</button>
+          <button class="seg-btn" data-tab="waiting" onclick="setTab('waiting')">בהמתנה</button>
+          <button class="seg-btn" data-tab="paid" onclick="setTab('paid')">שולם</button>
+          <button class="seg-btn" data-tab="all" onclick="setTab('all')">הכל</button>
+        </div>
+        <div class="area-btn-group" id="filterAreaButtons"></div>
+        <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, אזור, חודש, אמצעי תשלום או הערה..." oninput="render()" />
+      </div>
+
+      <div class="list" id="cardsList"></div>
+
+      <div class="utility-bar">
+        <button class="u-btn handover-btn" onclick="openHandoverModal()">מסירת גבייה (לידי מי)</button>
+        <button class="u-btn" onclick="openHandoverReportsModal()">דוחות מסירה</button>
+        <button class="u-btn" onclick="openProfilesModal()">תנאי תשלום ואזורי לקוחות</button>
+        <button class="u-btn alert-btn" onclick="enableMobileNotifications()">התראות לנייד (1 לחודש)</button>
         <button class="u-btn" onclick="downloadFirstOfMonthCalendar()">תזכורת 1 לחודש ליומן</button>
+        <button class="u-btn excel-export" onclick="exportExcelWithImages()">ייצוא אקסל עם תמונות (.xlsx)</button>
+        <button class="u-btn" onclick="exportBackup()">גיבוי נתונים</button>
+        <label class="u-btn" for="jsonInput">שחזור גיבוי</label>
+        <input type="file" id="jsonInput" accept=".json" hidden />
+        <button class="u-btn danger" onclick="cleanReset()">איפוס נקי לשכפול</button>
+        <button class="u-btn" onclick="lockApp()">נעל אפליקציה</button>
       </div>
     </div>
+  </div>
 
-    <div class="kpi-strip">
-      <div class="kpi due">
-        <div class="kpi-num" id="kpiDue">0</div>
-        <div class="kpi-lbl">דורש גבייה עכשיו</div>
+  <!-- חלון מסירת גבייה וסגירת לקוחות ששולמו -->
+  <div class="overlay" id="handoverOverlay">
+    <div class="sheet">
+      <h2>מסירת גבייה והשלמת תהליך</h2>
+      <p>הזן לידי מי נמסרה הגבייה ותאריך מסירה. כל הלקוחות בסטטוס "שולם" יירשמו בדוח המסירה ויירדו מרשימת הגבייה.</p>
+
+      <div class="field">
+        <label>הגביה נמסרה לידי</label>
+        <input type="text" id="handoverRecipient" placeholder="הזן שם הגורם שאליו נמסרה הגבייה..." />
       </div>
-      <div class="kpi wait">
-        <div class="kpi-num" id="kpiWait">0</div>
-        <div class="kpi-lbl">בהמתנה למועד</div>
+
+      <div class="field">
+        <label>תאריך מסירת הגבייה</label>
+        <input type="date" id="handoverDate" />
       </div>
-      <div class="kpi paid">
-        <div class="kpi-num" id="kpiPaid">0</div>
-        <div class="kpi-lbl">שולם</div>
+
+      <div class="field">
+        <label>לקוחות בסטטוס "שולם" שייכללו בדוח ויוסרו מהרשימה:</label>
+        <div class="handover-preview-list" id="handoverPaidPreview"></div>
       </div>
-      <div class="kpi total">
-        <div class="kpi-num" id="kpiTotal">0</div>
-        <div class="kpi-lbl">סה״כ ברשימה</div>
+
+      <div class="sheet-actions">
+        <button class="btn-cancel" onclick="closeModal('handoverOverlay')">ביטול</button>
+        <button class="btn-save" onclick="confirmHandover()">אשר מסירה והפק דוח</button>
       </div>
     </div>
+  </div>
 
-    <div class="filter-row">
-      <div class="segmented">
-        <button class="seg-btn active" data-tab="due" onclick="setTab('due')">לגבייה</button>
-        <button class="seg-btn" data-tab="waiting" onclick="setTab('waiting')">בהמתנה</button>
-        <button class="seg-btn" data-tab="paid" onclick="setTab('paid')">שולם</button>
-        <button class="seg-btn" data-tab="all" onclick="setTab('all')">הכל</button>
+  <!-- חלון דוחות מסירה -->
+  <div class="overlay" id="handoverReportsOverlay" onclick="closeModal('handoverReportsOverlay')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <h2>דוחות מסירת גבייה</h2>
+      <p>היסטוריית המסירות והלקוחות ששולמו והוסרו מרשימת הגבייה הפעילה.</p>
+      <div id="handoverReportsList"></div>
+      <div class="sheet-actions">
+        <button class="btn-save" onclick="closeModal('handoverReportsOverlay')">סגור</button>
       </div>
-      <div class="area-btn-group" id="filterAreaButtons"></div>
-      <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, אזור, חודש, אמצעי תשלום או הערה..." oninput="render()" />
-    </div>
-
-    <div class="list" id="cardsList"></div>
-
-    <div class="utility-bar">
-      <button class="u-btn" onclick="openProfilesModal()">תנאי תשלום ואזורי לקוחות</button>
-      <button class="u-btn alert-btn" onclick="enableMobileNotifications()">התראות לנייד (1 לחודש)</button>
-      <button class="u-btn" onclick="downloadFirstOfMonthCalendar()">תזכורת 1 לחודש ליומן</button>
-      <button class="u-btn excel-export" onclick="exportExcelWithImages()">ייצוא אקסל עם תמונות (.xlsx)</button>
-      <button class="u-btn" onclick="exportBackup()">גיבוי נתונים</button>
-      <label class="u-btn" for="jsonInput">שחזור גיבוי</label>
-      <input type="file" id="jsonInput" accept=".json" hidden />
-      <button class="u-btn danger" onclick="cleanReset()">איפוס נקי לשכפול</button>
     </div>
   </div>
 
@@ -1021,9 +1205,52 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const ACCESS_CODE = '1826';
+    const AUTH_SESSION_KEY = 'smart_debt_unlocked_v1';
     const DB_KEY = 'smart_debt_tracker_v3';
     const FIRST_ALERT_SEEN_KEY = 'smart_debt_first_alert_seen_v1';
     const REGIONS = ['צפון', 'דרום', 'מרכז', 'ירושלים'];
+
+    function initAuthGate() {
+      const unlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === '1';
+      if (unlocked) {
+        document.body.classList.remove('locked');
+      } else {
+        document.body.classList.add('locked');
+        setTimeout(() => {
+          const inp = document.getElementById('gateCodeInput');
+          if (inp) inp.focus();
+        }, 60);
+      }
+    }
+
+    function unlockApp() {
+      const inp = document.getElementById('gateCodeInput');
+      const err = document.getElementById('gateErr');
+      const val = String((inp && inp.value) || '').trim();
+      if (val === ACCESS_CODE) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
+        if (err) err.textContent = '';
+        if (inp) inp.value = '';
+        document.body.classList.remove('locked');
+        render();
+        checkMonthlyAlert(false);
+      } else if (err) {
+        err.textContent = 'קוד גישה שגוי. נסה שוב.';
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.body.classList.add('locked');
+      const inp = document.getElementById('gateCodeInput');
+      const err = document.getElementById('gateErr');
+      if (err) err.textContent = '';
+      if (inp) {
+        inp.value = '';
+        inp.focus();
+      }
+    }
 
     const MONTHS_MAP = {
       'ינואר': 1, 'פברואר': 2, 'מרץ': 3, 'מרס': 3,
@@ -1074,7 +1301,8 @@
       areaFilter: 'ALL',
       cashOnly: false,
       profiles: {},
-      items: []
+      items: [],
+      handoverReports: []
     };
 
     let draftAreas = {
@@ -1123,7 +1351,8 @@
             areaFilter: cleanAreaFilter,
             cashOnly: !!parsed.cashOnly,
             profiles: cleanProfiles,
-            items: parsed.items || []
+            items: parsed.items || [],
+            handoverReports: Array.isArray(parsed.handoverReports) ? parsed.handoverReports : []
           };
         } else {
           db = {
@@ -1132,7 +1361,8 @@
             areaFilter: 'ALL',
             cashOnly: false,
             profiles: {},
-            items: []
+            items: [],
+            handoverReports: []
           };
         }
       } catch (e) {
@@ -1142,7 +1372,8 @@
           areaFilter: 'ALL',
           cashOnly: false,
           profiles: {},
-          items: []
+          items: [],
+          handoverReports: []
         };
       }
       document.getElementById('simDateInput').value = db.simDate;
@@ -1435,6 +1666,150 @@
       render();
     }
 
+    function openHandoverModal() {
+      const paidItems = db.items.filter(it => it.checks && it.checks.paid).sort(sortByPaymentPriority);
+      document.getElementById('handoverRecipient').value = '';
+      document.getElementById('handoverDate').value = db.simDate || todayIso();
+      const previewEl = document.getElementById('handoverPaidPreview');
+
+      if (!paidItems.length) {
+        previewEl.innerHTML = `<div style="color:var(--muted); font-size:0.84rem;">אין כרגע לקוחות בסטטוס "שולם" ברשימת הגבייה.</div>`;
+      } else {
+        previewEl.innerHTML = paidItems.map(it => {
+          const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
+          const areaStr = normalizeRegion(prof.area) ? ` • ${normalizeRegion(prof.area)}` : '';
+          return `
+            <div class="handover-item-row">
+              <strong>${escHtml(it.client)}</strong>
+              <span style="color:var(--muted);">${escHtml(it.displayMonth)} • ${termLabel(prof.term || 'CASH')}${escHtml(areaStr)}</span>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('handoverOverlay').classList.add('open');
+    }
+
+    function confirmHandover() {
+      const recipient = document.getElementById('handoverRecipient').value.trim();
+      const handoverDate = document.getElementById('handoverDate').value || db.simDate || todayIso();
+      if (!recipient) {
+        alert('נא להזין לידי מי נמסרה הגבייה.');
+        return;
+      }
+
+      const paidItems = db.items.filter(it => it.checks && it.checks.paid).sort(sortByPaymentPriority);
+      if (!paidItems.length) {
+        alert('אין לקוחות בסטטוס "שולם" למסירה.');
+        return;
+      }
+
+      const report = {
+        id: 'handover_' + Date.now(),
+        recipient,
+        handoverDate,
+        createdAt: new Date().toISOString(),
+        entries: paidItems.map(it => {
+          const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
+          return {
+            client: it.client,
+            area: normalizeRegion(prof.area),
+            month: it.displayMonth,
+            term: termLabel(prof.term || 'CASH'),
+            notes: it.notes || '',
+            paymentMethod: it.paymentMethod || 'NONE'
+          };
+        })
+      };
+
+      if (!Array.isArray(db.handoverReports)) db.handoverReports = [];
+      db.handoverReports.unshift(report);
+
+      const paidIds = new Set(paidItems.map(x => x.id));
+      db.items = db.items.filter(x => !paidIds.has(x.id));
+
+      saveDb();
+      render();
+      closeModal('handoverOverlay');
+      showToast(`נמסרו ${paidItems.length} לקוחות משולמים לידי ${recipient} והוסרו מהרשימה`);
+      openHandoverReportsModal();
+    }
+
+    function openHandoverReportsModal() {
+      const wrap = document.getElementById('handoverReportsList');
+      const reports = Array.isArray(db.handoverReports) ? db.handoverReports : [];
+
+      if (!reports.length) {
+        wrap.innerHTML = `<div style="color:var(--muted); padding:10px 0;">עדיין לא הופקו דוחות מסירה.</div>`;
+      } else {
+        wrap.innerHTML = reports.map(rep => {
+          const linesHtml = (rep.entries || []).map(e =>
+            `<div style="font-size:0.83rem; padding:3px 0; border-bottom:1px dashed var(--border);">
+              <b>${escHtml(e.client)}</b> — ${escHtml(e.month)} (${escHtml(e.term)}${e.area ? ' • ' + escHtml(e.area) : ''})
+            </div>`
+          ).join('');
+
+          return `
+            <div class="report-card">
+              <div class="report-card-head">
+                <div>
+                  <div class="report-card-title">נמסר לידי: ${escHtml(rep.recipient)}</div>
+                  <div class="report-card-meta">תאריך מסירה: ${fmtIl(rep.handoverDate)} • ${(rep.entries || []).length} לקוחות שולמו</div>
+                </div>
+                <button type="button" class="u-btn excel-export" onclick="exportHandoverReportExcel('${escAttr(rep.id)}')">הורד דוח אקסל</button>
+              </div>
+              <div>${linesHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('handoverReportsOverlay').classList.add('open');
+    }
+
+    async function exportHandoverReportExcel(reportId) {
+      const rep = (db.handoverReports || []).find(r => r.id === reportId);
+      if (!rep) return;
+
+      const workbook = new ExcelJS.Workbook();
+      const sheet = workbook.addWorksheet('דוח מסירת גבייה', {
+        views: [{ rightToLeft: true }]
+      });
+
+      sheet.addRow(['נמסר לידי:', rep.recipient, 'תאריך מסירה:', fmtIl(rep.handoverDate)]);
+      sheet.addRow([]);
+
+      sheet.columns = [
+        { header: 'שם לקוח', key: 'client', width: 22 },
+        { header: 'אזור', key: 'area', width: 14 },
+        { header: 'חודש', key: 'month', width: 16 },
+        { header: 'תנאי תשלום', key: 'term', width: 14 },
+        { header: 'סטטוס', key: 'status', width: 12 },
+        { header: 'הערות', key: 'notes', width: 22 }
+      ];
+
+      for (const e of (rep.entries || [])) {
+        sheet.addRow({
+          client: e.client,
+          area: e.area || '',
+          month: e.month,
+          term: e.term,
+          status: 'שולם',
+          notes: e.notes || ''
+        });
+      }
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `handover-${rep.handoverDate}.xlsx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('דוח המסירה ירד לאקסל');
+    }
+
     function render() {
       renderFilterAreaButtons();
       const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
@@ -1596,6 +1971,15 @@
       showToast(`נוספו ${added} רשומות (${skipped} קיימות נשמרו ללא כפילות)`);
     }
 
+    function isNoiseOrHeaderLine(line) {
+      const clean = String(line || '').trim();
+      if (!clean || clean.length < 2) return true;
+      if (clean.includes('שם לקוח') || clean === 'חודש' || clean === 'הערות' || clean.includes('הערות')) return true;
+      const hebChars = (clean.match(/[\u0590-\u05FF]/g) || []).length;
+      if (hebChars < 2) return true;
+      return false;
+    }
+
     function isRowUnclear(client, month) {
       const c = String(client || '').trim();
       const m = String(month || '').trim();
@@ -1612,7 +1996,7 @@
       const seenKeys = new Set();
 
       for (const line of lines) {
-        if (line.includes('שם לקוח') || line === 'חודש' || line === 'הערות' || line === 'הערות') continue;
+        if (isNoiseOrHeaderLine(line)) continue;
         let month = '';
         let rest = line;
 
@@ -1631,18 +2015,20 @@
             rest = rest.replace(nis[0], '').replace(/\s+/g, ' ').trim();
           }
         }
-        if (line.length > 1) {
-          const clientName = rest || line;
-          const dedupKey = `${clientName}__${month}`;
-          if (seenKeys.has(dedupKey)) continue;
-          seenKeys.add(dedupKey);
-          rows.push({
-            client: clientName,
-            month,
-            note: '',
-            unclear: isRowUnclear(clientName, month)
-          });
-        }
+
+        const clientName = rest || line;
+        if (isNoiseOrHeaderLine(clientName) && !month) continue;
+
+        const dedupKey = `${clientName}__${month}`;
+        if (seenKeys.has(dedupKey)) continue;
+        seenKeys.add(dedupKey);
+
+        rows.push({
+          client: clientName,
+          month,
+          note: '',
+          unclear: isRowUnclear(clientName, month)
+        });
       }
       return rows.length ? rows : [{ client: '', month: '', note: '', unclear: true }];
     }
@@ -1712,26 +2098,19 @@
       });
     }
 
-    function cleanPixelsForOcr(ctx, width, height) {
+    function enhanceContrastForOcr(ctx, width, height) {
       const imgData = ctx.getImageData(0, 0, width, height);
       const data = imgData.data;
+      const contrast = 1.45;
+      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
       for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        // רקעים צהובים/אדומים/אפורים בהירים מולבנים כדי למנוע בלבול מצבעי טבלה
-        if (lum > 105) {
-          data[i] = 255;
-          data[i + 1] = 255;
-          data[i + 2] = 255;
-        } else {
-          // טקסט כהה מחוזק לשחור חד
-          const darkVal = lum < 65 ? 0 : Math.min(255, Math.round((lum - 65) * 4));
-          data[i] = darkVal;
-          data[i + 1] = darkVal;
-          data[i + 2] = darkVal;
-        }
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const boosted = Math.max(0, Math.min(255, factor * (lum - 128) + 128));
+        const finalVal = boosted > 155 ? 255 : Math.round(boosted);
+        data[i] = finalVal;
+        data[i + 1] = finalVal;
+        data[i + 2] = finalVal;
       }
       ctx.putImageData(imgData, 0, 0);
     }
@@ -1740,8 +2119,8 @@
       const startY = Math.max(0, sy - overlap);
       const endY = Math.min(img.naturalHeight, sy + sh + overlap);
       const cropH = Math.max(1, endY - startY);
-      // במבנה הטבלה מימין לשמאל (שם לקוח | חודש | הערות), חיתוך ~72% מהרוחב מסיר את עמודת ההערות השמאלית
-      const sourceW = cropNotesColumn ? Math.max(1, Math.round(img.naturalWidth * 0.72)) : img.naturalWidth;
+      const sourceX = cropNotesColumn ? Math.max(0, Math.round(img.naturalWidth * 0.22)) : 0;
+      const sourceW = Math.max(1, img.naturalWidth - sourceX);
       const scale = sourceW > 1800 ? 1800 / sourceW : 1;
 
       const canvas = document.createElement('canvas');
@@ -1750,17 +2129,17 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, startY, sourceW, cropH, 0, 0, canvas.width, canvas.height);
-      cleanPixelsForOcr(ctx, canvas.width, canvas.height);
-      return canvas.toDataURL('image/jpeg', 0.9);
+      ctx.drawImage(img, sourceX, startY, sourceW, cropH, 0, 0, canvas.width, canvas.height);
+      enhanceContrastForOcr(ctx, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.92);
     }
 
     async function processImageFile(file) {
       if (!file) return;
       const st = document.getElementById('statusLine');
       const old = st.textContent;
-      st.textContent = 'מנקה צבעים, מסיר הערות וסורק תמונה בעברית (OCR)...';
-      showToast('מסנן צבעים והערות וסורק...');
+      st.textContent = 'מסיר עמודת הערות וסורק תמונה בעברית (OCR)...';
+      showToast('מסיר עמודת הערות וסורק...');
 
       try {
         const img = await loadHtmlImage(file);
@@ -2203,7 +2582,8 @@
           areaFilter: cleanAreaFilter,
           cashOnly: !!parsed.cashOnly,
           profiles: cleanProfiles,
-          items: parsed.items || []
+          items: parsed.items || [],
+          handoverReports: Array.isArray(parsed.handoverReports) ? parsed.handoverReports : []
         };
         document.getElementById('simDateInput').value = db.simDate;
         refreshDates();
@@ -2247,6 +2627,7 @@
       await processImageFile(file);
     }
 
+    initAuthGate();
     loadDb();
     render();
     checkMonthlyAlert(false);
