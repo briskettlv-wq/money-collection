@@ -1075,7 +1075,7 @@
       <h2>ניתוח טבלה מהתמונה</h2>
       <div class="ocr-count-bar" id="ocrCountBar"></div>
       <div class="ocr-report" id="ocrReportBox"></div>
-      <p>שורות המסומנות בצהוב אינן ברורות או חסרות פרטים — השלם אותן ידנית או מחק בלחיצה. ללקוחות מוכרים יישמרו התנאי והאזור הקבועים:</p>
+      <p>שורות המסומנות בצהוב אינן ברורות, חסרות פרטים או נראו כשורה כפולה — השלם/פרד אותן ידנית או מחק בלחיצה. ללקוחות מוכרים יישמרו התנאי והאזור הקבועים:</p>
       <table class="ocr-table">
         <thead>
           <tr>
@@ -1257,6 +1257,21 @@
       'אפריל': 4, 'מאי': 5, 'יוני': 6,
       'יולי': 7, 'אוגוסט': 8, 'ספטמבר': 9,
       'אוקטובר': 10, 'נובמבר': 11, 'דצמבר': 12
+    };
+
+    const MONTH_VARIANTS = {
+      'ינואר': 'ינואר',
+      'פברואר': 'פברואר',
+      'מרץ': 'מרץ', 'מרס': 'מרץ',
+      'אפריל': 'אפריל',
+      'מאי': 'מאי',
+      'יוני': 'יוני',
+      'יולי': 'יולי', 'יולו': 'יולי', 'ולי': 'יולי',
+      'אוגוסט': 'אוגוסט', 'אוגסט': 'אוגוסט',
+      'ספטמבר': 'ספטמבר', 'ספמבר': 'ספטמבר',
+      'אוקטובר': 'אוקטובר', 'אוקובר': 'אוקטובר',
+      'נובמבר': 'נובמבר', 'נובמב': 'נובמבר',
+      'דצמבר': 'דצמבר', 'דצמב': 'דצמבר'
     };
 
     const STEPS = [
@@ -1974,7 +1989,14 @@
     function isNoiseOrHeaderLine(line) {
       const clean = String(line || '').trim();
       if (!clean || clean.length < 2) return true;
-      if (clean.includes('שם לקוח') || clean === 'חודש' || clean === 'הערות' || clean.includes('הערות')) return true;
+      if (
+        clean.includes('שם לקוח') ||
+        clean.includes('חודש') ||
+        clean.includes('הערות') ||
+        clean.includes('הערת') ||
+        clean === 'לקוח' ||
+        clean === 'שם'
+      ) return true;
       const hebChars = (clean.match(/[\u0590-\u05FF]/g) || []).length;
       if (hebChars < 2) return true;
       return false;
@@ -1991,7 +2013,7 @@
 
     function parseOcrTextToRows(text) {
       const lines = (text || '').split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
-      const mKeys = Object.keys(MONTHS_MAP);
+      const variantKeys = Object.keys(MONTH_VARIANTS).sort((a, b) => b.length - a.length);
       const rows = [];
       const seenKeys = new Set();
 
@@ -2000,12 +2022,23 @@
         let month = '';
         let rest = line;
 
-        for (const m of mKeys) {
-          const idx = rest.indexOf(m);
-          if (idx !== -1) {
-            month = m;
-            rest = (rest.slice(0, idx) + ' ' + rest.slice(idx + m.length)).replace(/\s+/g, ' ').trim();
+        for (const v of variantKeys) {
+          const re = new RegExp(`(^|\\s)${v}(?=\\s|$)`);
+          const mMatch = rest.match(re);
+          if (mMatch) {
+            month = MONTH_VARIANTS[v];
+            rest = rest.replace(mMatch[0], ' ').replace(/\s+/g, ' ').trim();
             break;
+          }
+        }
+        if (!month) {
+          for (const v of variantKeys) {
+            const idx = rest.indexOf(v);
+            if (idx !== -1) {
+              month = MONTH_VARIANTS[v];
+              rest = (rest.slice(0, idx) + ' ' + rest.slice(idx + v.length)).replace(/\s+/g, ' ').trim();
+              break;
+            }
           }
         }
         if (!month) {
@@ -2019,6 +2052,9 @@
         const clientName = rest || line;
         if (isNoiseOrHeaderLine(clientName) && !month) continue;
 
+        const looksMerged = clientName.length > 34;
+        const unclear = isRowUnclear(clientName, month) || looksMerged;
+
         const dedupKey = `${clientName}__${month}`;
         if (seenKeys.has(dedupKey)) continue;
         seenKeys.add(dedupKey);
@@ -2027,7 +2063,7 @@
           client: clientName,
           month,
           note: '',
-          unclear: isRowUnclear(clientName, month)
+          unclear
         });
       }
       return rows.length ? rows : [{ client: '', month: '', note: '', unclear: true }];
@@ -2049,7 +2085,7 @@
       trs.forEach(tr => {
         const c = tr.querySelector('.ocr-c').value.trim();
         const m = tr.querySelector('.ocr-m').value.trim();
-        const bad = isRowUnclear(c, m);
+        const bad = isRowUnclear(c, m) || c.length > 34;
         tr.classList.toggle('unclear-row', bad);
         if (bad) {
           unclearNames.push(c ? `'${c}'` : 'שורה ללא שם');
@@ -2062,7 +2098,7 @@
         reportEl.classList.add('warn');
         const previewNames = unclearNames.slice(0, 4).join(', ');
         const extra = unclearNames.length > 4 ? ` ועוד ${unclearNames.length - 4}` : '';
-        reportEl.textContent = `התראה: השורה של ${previewNames}${extra} אינה ברורה — אנא הזן ידנית פרטים חסרים (או מחק את השורה).`;
+        reportEl.textContent = `התראה: השורה של ${previewNames}${extra} אינה ברורה או ארוכה מדי — אנא הזן/תקן ידנית פרטים חסרים (או מחק את השורה).`;
       } else {
         reportEl.classList.remove('warn');
         reportEl.textContent = `כל ${totalTableRows} השורות זוהו עם שם לקוח וחודש/סכום — מוכנות להוספה.`;
@@ -2072,7 +2108,9 @@
     function addOcrRow(client, month, unclear = false) {
       const tbody = document.getElementById('ocrTbody');
       const tr = document.createElement('tr');
-      if (unclear || isRowUnclear(client, month)) tr.classList.add('unclear-row');
+      if (unclear || isRowUnclear(client, month) || String(client || '').trim().length > 34) {
+        tr.classList.add('unclear-row');
+      }
       tr.innerHTML = `
         <td><input type="text" class="ocr-c" value="${escAttr(client)}" placeholder="שם לקוח" oninput="updateOcrSummaryBar()" /></td>
         <td><input type="text" class="ocr-m" value="${escAttr(month)}" placeholder="חודש / סכום" oninput="updateOcrSummaryBar()" /></td>
@@ -2101,16 +2139,13 @@
     function enhanceContrastForOcr(ctx, width, height) {
       const imgData = ctx.getImageData(0, 0, width, height);
       const data = imgData.data;
-      const contrast = 1.45;
-      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
 
       for (let i = 0; i < data.length; i += 4) {
         const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        const boosted = Math.max(0, Math.min(255, factor * (lum - 128) + 128));
-        const finalVal = boosted > 155 ? 255 : Math.round(boosted);
-        data[i] = finalVal;
-        data[i + 1] = finalVal;
-        data[i + 2] = finalVal;
+        const val = lum > 138 ? 255 : 0;
+        data[i] = val;
+        data[i + 1] = val;
+        data[i + 2] = val;
       }
       ctx.putImageData(imgData, 0, 0);
     }
@@ -2119,8 +2154,8 @@
       const startY = Math.max(0, sy - overlap);
       const endY = Math.min(img.naturalHeight, sy + sh + overlap);
       const cropH = Math.max(1, endY - startY);
-      const sourceX = cropNotesColumn ? Math.max(0, Math.round(img.naturalWidth * 0.22)) : 0;
-      const sourceW = Math.max(1, img.naturalWidth - sourceX);
+      const sourceX = 0;
+      const sourceW = cropNotesColumn ? Math.max(1, Math.round(img.naturalWidth * 0.84)) : img.naturalWidth;
       const scale = sourceW > 1800 ? 1800 / sourceW : 1;
 
       const canvas = document.createElement('canvas');
@@ -2138,8 +2173,8 @@
       if (!file) return;
       const st = document.getElementById('statusLine');
       const old = st.textContent;
-      st.textContent = 'מסיר עמודת הערות וסורק תמונה בעברית (OCR)...';
-      showToast('מסיר עמודת הערות וסורק...');
+      st.textContent = 'מנקה צבעים, מסיר עמודת הערות וסורק תמונה בעברית (OCR)...';
+      showToast('מנקה צבעים והערות וסורק...');
 
       try {
         const img = await loadHtmlImage(file);
