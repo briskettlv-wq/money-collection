@@ -224,6 +224,13 @@
       align-items: center;
     }
 
+    .filter-divider {
+      width: 1px;
+      height: 20px;
+      background: #cbd5e1;
+      margin: 0 2px;
+    }
+
     .area-choice-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -240,6 +247,12 @@
       background: var(--navy);
       color: #fff;
       border-color: var(--navy);
+    }
+
+    .area-choice-btn.cash-filter.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
     }
 
     .area-choice-btn.clear-btn {
@@ -884,13 +897,12 @@
           <tr>
             <th>שם לקוח</th>
             <th>חודש / סכום</th>
-            <th>הערות</th>
             <th></th>
           </tr>
         </thead>
         <tbody id="ocrTbody"></tbody>
       </table>
-      <button class="u-btn" onclick="addOcrRow('', '', '', true)" style="margin-bottom:10px;">+ הוסף שורה ידנית</button>
+      <button class="u-btn" onclick="addOcrRow('', '', true)" style="margin-bottom:10px;">+ הוסף שורה ידנית</button>
 
       <div class="field">
         <label>תנאי תשלום ברירת מחדל ללקוחות חדשים</label>
@@ -1060,6 +1072,7 @@
       simDate: todayIso(),
       tab: 'due',
       areaFilter: 'ALL',
+      cashOnly: false,
       profiles: {},
       items: []
     };
@@ -1108,6 +1121,7 @@
             simDate: parsed.simDate || todayIso(),
             tab: parsed.tab || 'due',
             areaFilter: cleanAreaFilter,
+            cashOnly: !!parsed.cashOnly,
             profiles: cleanProfiles,
             items: parsed.items || []
           };
@@ -1116,6 +1130,7 @@
             simDate: todayIso(),
             tab: 'due',
             areaFilter: 'ALL',
+            cashOnly: false,
             profiles: {},
             items: []
           };
@@ -1125,6 +1140,7 @@
           simDate: todayIso(),
           tab: 'due',
           areaFilter: 'ALL',
+          cashOnly: false,
           profiles: {},
           items: []
         };
@@ -1238,13 +1254,20 @@
       render();
     }
 
+    function toggleCashFilter() {
+      db.cashOnly = !db.cashOnly;
+      saveDb();
+      render();
+    }
+
     function renderFilterAreaButtons() {
       const wrap = document.getElementById('filterAreaButtons');
       const allBtn = `<button type="button" class="area-choice-btn ${db.areaFilter === 'ALL' ? 'active' : ''}" onclick="selectAreaFilter('ALL')">כל האזורים</button>`;
       const regBtns = REGIONS.map(r =>
         `<button type="button" class="area-choice-btn ${db.areaFilter === r ? 'active' : ''}" onclick="selectAreaFilter('${escAttr(r)}')">${r}</button>`
       ).join('');
-      wrap.innerHTML = allBtn + regBtns;
+      const cashBtn = `<span class="filter-divider"></span><button type="button" class="area-choice-btn cash-filter ${db.cashOnly ? 'active' : ''}" onclick="toggleCashFilter()">מזומן (לגבייה מיידית)</button>`;
+      wrap.innerHTML = allBtn + regBtns + cashBtn;
     }
 
     function renderChoiceAreaButtons(containerId, activeArea, onSelectExpr, includeClear = false) {
@@ -1436,7 +1459,9 @@
           if (db.tab !== 'all' && st !== db.tab) return false;
           const prof = db.profiles[it.client] || { term: 'CASH', phone: '', area: '' };
           const clientArea = normalizeRegion(prof.area);
+          const clientTerm = prof.term || 'CASH';
           if (selectedArea !== 'ALL' && clientArea !== selectedArea) return false;
+          if (db.cashOnly && clientTerm !== 'CASH') return false;
           if (!q) return true;
           const methodText = it.paymentMethod === 'CHECK' ? 'שיק' : it.paymentMethod === 'TRANSFER' ? 'העברה בנקאית' : '';
           return (
@@ -1445,14 +1470,14 @@
             it.notes.toLowerCase().includes(q) ||
             clientArea.toLowerCase().includes(q) ||
             methodText.includes(q) ||
-            termLabel(prof.term || 'CASH').includes(q)
+            termLabel(clientTerm).includes(q)
           );
         })
         .sort(sortByPaymentPriority);
 
       const el = document.getElementById('cardsList');
       if (!list.length) {
-        el.innerHTML = `<div class="empty">אין רשומות להצגה בלשונית/אזור זה.<br/>לחץ למעלה על <b>סריקת תמונה (OCR)</b> או <b>ייבוא אקסל</b> כדי להוסיף נתונים.</div>`;
+        el.innerHTML = `<div class="empty">אין רשומות להצגה בסינון הנוכחי.<br/>לחץ למעלה על <b>סריקת תמונה (OCR)</b> או <b>ייבוא אקסל</b> כדי להוסיף נתונים.</div>`;
         return;
       }
 
@@ -1587,7 +1612,7 @@
       const seenKeys = new Set();
 
       for (const line of lines) {
-        if (line.includes('שם לקוח') || line === 'חודש' || line === 'הערות') continue;
+        if (line.includes('שם לקוח') || line === 'חודש' || line === 'הערות' || line === 'הערות') continue;
         let month = '';
         let rest = line;
 
@@ -1606,12 +1631,6 @@
             rest = rest.replace(nis[0], '').replace(/\s+/g, ' ').trim();
           }
         }
-        let note = '';
-        const nMatch = rest.match(/(ה\.\s*בנקאית.*|בינואר.*|בדצמבר.*|בפברואר.*|יש לסדר.*|ת\.\s*מזומן.*)/);
-        if (nMatch) {
-          note = nMatch[0].trim();
-          rest = rest.replace(nMatch[0], '').replace(/\s+/g, ' ').trim();
-        }
         if (line.length > 1) {
           const clientName = rest || line;
           const dedupKey = `${clientName}__${month}`;
@@ -1620,7 +1639,7 @@
           rows.push({
             client: clientName,
             month,
-            note,
+            note: '',
             unclear: isRowUnclear(clientName, month)
           });
         }
@@ -1664,14 +1683,13 @@
       }
     }
 
-    function addOcrRow(client, month, note, unclear = false) {
+    function addOcrRow(client, month, unclear = false) {
       const tbody = document.getElementById('ocrTbody');
       const tr = document.createElement('tr');
       if (unclear || isRowUnclear(client, month)) tr.classList.add('unclear-row');
       tr.innerHTML = `
         <td><input type="text" class="ocr-c" value="${escAttr(client)}" placeholder="שם לקוח" oninput="updateOcrSummaryBar()" /></td>
         <td><input type="text" class="ocr-m" value="${escAttr(month)}" placeholder="חודש / סכום" oninput="updateOcrSummaryBar()" /></td>
-        <td><input type="text" class="ocr-n" value="${escAttr(note)}" placeholder="הערה" /></td>
         <td><button class="row-remove" onclick="this.closest('tr').remove(); updateOcrSummaryBar();">✕</button></td>
       `;
       tbody.appendChild(tr);
@@ -1694,19 +1712,46 @@
       });
     }
 
-    function sliceCanvasToDataUrl(img, sy, sh, overlap = 85) {
+    function cleanPixelsForOcr(ctx, width, height) {
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        // רקעים צהובים/אדומים/אפורים בהירים מולבנים כדי למנוע בלבול מצבעי טבלה
+        if (lum > 105) {
+          data[i] = 255;
+          data[i + 1] = 255;
+          data[i + 2] = 255;
+        } else {
+          // טקסט כהה מחוזק לשחור חד
+          const darkVal = lum < 65 ? 0 : Math.min(255, Math.round((lum - 65) * 4));
+          data[i] = darkVal;
+          data[i + 1] = darkVal;
+          data[i + 2] = darkVal;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function sliceCanvasToDataUrl(img, sy, sh, overlap = 85, cropNotesColumn = true) {
       const startY = Math.max(0, sy - overlap);
       const endY = Math.min(img.naturalHeight, sy + sh + overlap);
       const cropH = Math.max(1, endY - startY);
-      const scale = img.naturalWidth > 1800 ? 1800 / img.naturalWidth : 1;
+      // במבנה הטבלה מימין לשמאל (שם לקוח | חודש | הערות), חיתוך ~72% מהרוחב מסיר את עמודת ההערות השמאלית
+      const sourceW = cropNotesColumn ? Math.max(1, Math.round(img.naturalWidth * 0.72)) : img.naturalWidth;
+      const scale = sourceW > 1800 ? 1800 / sourceW : 1;
 
       const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.width = Math.round(sourceW * scale);
       canvas.height = Math.round(cropH * scale);
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, startY, img.naturalWidth, cropH, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, startY, sourceW, cropH, 0, 0, canvas.width, canvas.height);
+      cleanPixelsForOcr(ctx, canvas.width, canvas.height);
       return canvas.toDataURL('image/jpeg', 0.9);
     }
 
@@ -1714,8 +1759,8 @@
       if (!file) return;
       const st = document.getElementById('statusLine');
       const old = st.textContent;
-      st.textContent = 'מנתח תמונה בעברית (OCR)... נא להמתין';
-      showToast('סורק את התמונה...');
+      st.textContent = 'מנקה צבעים, מסיר הערות וסורק תמונה בעברית (OCR)...';
+      showToast('מסנן צבעים והערות וסורק...');
 
       try {
         const img = await loadHtmlImage(file);
@@ -1730,14 +1775,15 @@
         let combinedText = '';
 
         if (!isLongImage) {
-          const singleRes = await Tesseract.recognize(file, 'heb');
+          const cleanedUrl = sliceCanvasToDataUrl(img, 0, h, 0, true);
+          const singleRes = await Tesseract.recognize(cleanedUrl, 'heb');
           combinedText = (singleRes.data && singleRes.data.text) || '';
           const quickRows = parseOcrTextToRows(combinedText);
           if ((!combinedText.trim() || quickRows.length <= 2) && h > 420) {
             const sliceH = Math.floor(h / 2);
             const parts = [];
             for (let y = 0; y < h; y += sliceH) {
-              const partUrl = sliceCanvasToDataUrl(img, y, Math.min(sliceH, h - y), 70);
+              const partUrl = sliceCanvasToDataUrl(img, y, Math.min(sliceH, h - y), 70, true);
               const partRes = await Tesseract.recognize(partUrl, 'heb');
               if (partRes.data && partRes.data.text) parts.push(partRes.data.text);
             }
@@ -1751,7 +1797,7 @@
             const sy = i * sliceHeight;
             const sh = Math.min(sliceHeight, h - sy);
             st.textContent = `סורק תמונה ארוכה — חלק ${i + 1} מתוך ${totalSlices}...`;
-            const sliceUrl = sliceCanvasToDataUrl(img, sy, sh, 85);
+            const sliceUrl = sliceCanvasToDataUrl(img, sy, sh, 85, true);
             const sliceRes = await Tesseract.recognize(sliceUrl, 'heb');
             if (sliceRes.data && sliceRes.data.text) parts.push(sliceRes.data.text);
           }
@@ -1761,7 +1807,7 @@
         const rows = parseOcrTextToRows(combinedText);
         const tbody = document.getElementById('ocrTbody');
         tbody.innerHTML = '';
-        rows.forEach(r => addOcrRow(r.client, r.month, r.note, r.unclear));
+        rows.forEach(r => addOcrRow(r.client, r.month, r.unclear));
         updateOcrSummaryBar();
 
         const unclearCount = rows.filter(r => r.unclear).length;
@@ -1792,7 +1838,7 @@
       const records = trs.map(tr => ({
         client: tr.querySelector('.ocr-c').value,
         rawMonth: tr.querySelector('.ocr-m').value,
-        notes: tr.querySelector('.ocr-n').value
+        notes: ''
       }));
       const term = document.getElementById('ocrTermSelect').value;
       const area = draftAreas.ocr;
@@ -2155,6 +2201,7 @@
           simDate: parsed.simDate || todayIso(),
           tab: parsed.tab || 'due',
           areaFilter: cleanAreaFilter,
+          cashOnly: !!parsed.cashOnly,
           profiles: cleanProfiles,
           items: parsed.items || []
         };
