@@ -446,7 +446,7 @@
     .sheet {
       background: var(--surface);
       width: 100%;
-      max-width: 680px;
+      max-width: 740px;
       max-height: 90vh;
       overflow-y: auto;
       border-top-left-radius: 22px;
@@ -457,6 +457,44 @@
     @media (min-width: 640px) { .sheet { border-radius: 20px; } }
     .sheet h2 { margin: 0 0 6px; font-size: 1.1rem; }
     .sheet p { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+
+    .review-item {
+      border: 1px solid #fcd34d;
+      background: var(--amber-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .review-reason { font-size: 0.8rem; font-weight: 800; color: #92400e; margin-bottom: 8px; }
+    .review-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 600px) { .review-grid { grid-template-columns: 1fr; } }
+    .review-grid input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #d97706;
+      background: #fff;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+    .review-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mini-btn.keep { background: var(--green); color: #fff; }
+    .mini-btn.skip { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+    .review-item.skipped { opacity: 0.55; background: #f8fafc; border-color: var(--border); }
 
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
@@ -506,7 +544,7 @@
     .report-card-title { font-weight: 800; font-size: 0.95rem; color: var(--navy); }
     .report-card-meta { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
 
-    .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    .sheet-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
     .btn-cancel {
       background: #f1f5f9;
       border: none;
@@ -585,7 +623,7 @@
       <div class="top-row">
         <div>
           <h1 class="app-title">מעקב גבייה חכם</h1>
-          <div class="app-sub" id="statusLine">מוכן • ייבוא אקסל, וואטסאפ ודוחות מסירה</div>
+          <div class="app-sub" id="statusLine">מוכן • ייבוא אקסל קל, וואטסאפ ודוחות מסירה</div>
         </div>
         <div class="date-pill">
           <span>תאריך התראות</span>
@@ -666,6 +704,19 @@
     </div>
   </div>
 
+  <!-- חלון בירור ואישור שורות לא ברורות / חריגות -->
+  <div class="overlay" id="reviewOverlay">
+    <div class="sheet">
+      <h2>בירור שורות חריגות או כפולות</h2>
+      <p>השורות הברורות כבר נשמרו ברשימה. כאן מוצגות השורות שדורשות בדיקה או עריכה כדי שלא יברחו נתונים:</p>
+      <div id="reviewList"></div>
+      <div class="sheet-actions">
+        <button class="btn-cancel" onclick="skipAllPendingReview()">סגור ללא שינוי נוסף</button>
+        <button class="btn-save" onclick="applyAllReviewedRows()">שמור עריכות ואשר שורות</button>
+      </div>
+    </div>
+  </div>
+
   <!-- חלון מסירת גבייה -->
   <div class="overlay" id="handoverOverlay">
     <div class="sheet">
@@ -732,7 +783,7 @@
       </div>
       <div class="sheet-actions">
         <button class="btn-cancel" onclick="closeModal('xlsOverlay')">ביטול</button>
-        <button class="btn-save" onclick="confirmExcelImport()">ייבא ללא כפילויות</button>
+        <button class="btn-save" onclick="confirmExcelImport()">ייבא שורות</button>
       </div>
     </div>
   </div>
@@ -822,6 +873,7 @@
     let draftAreas = { add: '', xls: '' };
     let xlsHeaders = [];
     let xlsRows = [];
+    let pendingReviewContext = null;
 
     function cleanText(v) {
       return String(v || '').replace(/\s+/g, ' ').trim();
@@ -911,7 +963,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3600);
+      setTimeout(() => el.classList.remove('show'), 4500);
     }
 
     function saveDb() {
@@ -1108,7 +1160,7 @@
     }
 
     function setClientArea(client, val) {
-      db.profiles[client] = { ...(db.profiles[client] || { term: 'CASH', phone: '' }), area: normalizeRegion(val) };
+      db.profiles[client] = { ...(db.profiles[client] || { term: 'CASH', area: '' }), area: normalizeRegion(val) };
       saveDb();
       if (document.getElementById('profilesOverlay').classList.contains('open')) renderProfilesList();
       render();
@@ -1328,37 +1380,67 @@
       }).join('');
     }
 
+    function diagnoseRow(client, rawMonth, existingIds) {
+      const reasons = [];
+      const hebLetters = (client.match(/[\u0590-\u05FF]/g) || []).length;
+      if (!client || hebLetters < 2) reasons.push('שם לקוח חסר או קצר מדי');
+      const parsed = parseMonth(rawMonth, db.simDate);
+      if (!rawMonth) reasons.push('חודש ריק');
+      else if (!parsed.valid) reasons.push(`ערך חודש חריג ("${rawMonth}")`);
+      const candidateId = `${client || 'ללא שם'}__${parsed.key}`;
+      if (existingIds.has(candidateId)) reasons.push('רשומה זהה כבר קיימת');
+      return reasons;
+    }
+
+    function insertCleanRecord(r, defaultTerm, cleanDefaultArea, map) {
+      const client = cleanText(r.client);
+      const rawMonth = cleanText(r.rawMonth);
+      const notes = cleanText(r.notes);
+      if (!client || !rawMonth) return 'invalid';
+
+      if (!db.profiles[client]) {
+        db.profiles[client] = { term: defaultTerm, phone: '', area: cleanDefaultArea };
+      } else if (cleanDefaultArea && !normalizeRegion(db.profiles[client].area)) {
+        db.profiles[client].area = cleanDefaultArea;
+      }
+
+      const item = makeItem(client, rawMonth, notes);
+      if (map.has(item.id)) {
+        const ex = map.get(item.id);
+        ex.client = item.client;
+        ex.rawMonth = item.rawMonth;
+        ex.displayMonth = item.displayMonth;
+        ex.alertDate = item.alertDate;
+        if (notes) ex.notes = notes;
+        map.set(item.id, ex);
+        return 'updated';
+      }
+      map.set(item.id, item);
+      return 'added';
+    }
+
     function mergeRecords(records, defaultTerm, defaultArea, sourceLabel = 'ייבוא אקסל') {
       const map = new Map(db.items.map(x => [x.id, x]));
       const cleanDefaultArea = normalizeRegion(defaultArea);
-      let totalRead = 0, added = 0, updated = 0;
+      let added = 0, updated = 0, readCount = 0;
+      const flagged = [];
 
       for (const r of records) {
         const client = cleanText(r.client);
         const rawMonth = cleanText(r.rawMonth);
         const notes = cleanText(r.notes);
-        if (!client || !rawMonth) continue;
-        totalRead++;
+        if (!client && !rawMonth) continue;
+        readCount++;
 
-        if (!db.profiles[client]) {
-          db.profiles[client] = { term: defaultTerm, phone: '', area: cleanDefaultArea };
-        } else if (cleanDefaultArea && !normalizeRegion(db.profiles[client].area)) {
-          db.profiles[client].area = cleanDefaultArea;
-        }
+        const reasons = diagnoseRow(client, rawMonth, new Set(map.keys()));
+        const safeClient = client || `שורה ללא שם #${readCount}`;
+        const safeMonth = rawMonth || 'ללא חודש';
+        const res = insertCleanRecord({ client: safeClient, rawMonth: safeMonth, notes }, defaultTerm, cleanDefaultArea, map);
+        if (res === 'added') added++;
+        else if (res === 'updated') updated++;
 
-        const item = makeItem(client, rawMonth, notes);
-        if (map.has(item.id)) {
-          const ex = map.get(item.id);
-          ex.client = item.client;
-          ex.rawMonth = item.rawMonth;
-          ex.displayMonth = item.displayMonth;
-          ex.alertDate = item.alertDate;
-          if (notes) ex.notes = notes;
-          map.set(item.id, ex);
-          updated++;
-        } else {
-          map.set(item.id, item);
-          added++;
+        if (reasons.length > 0) {
+          flagged.push({ client: safeClient, rawMonth: safeMonth, notes, reasons, skip: false });
         }
       }
 
@@ -1368,7 +1450,84 @@
       resetAllFiltersState(false);
       render();
       checkMonthlyAlert(false);
-      showToast(`${sourceLabel}: נקראו ${totalRead} שורות | נוספו ${added} | עודכנו ${updated}`);
+
+      showToast(`${sourceLabel}: נקראו ${readCount} | נוספו ${added} | עודכנו ${updated} | סה״כ ברשימה: ${db.items.length}`);
+
+      if (flagged.length > 0) {
+        pendingReviewContext = {
+          map: new Map(db.items.map(x => [x.id, x])),
+          defaultTerm,
+          cleanDefaultArea,
+          sourceLabel,
+          addedSoFar: added,
+          updatedSoFar: updated,
+          rows: flagged
+        };
+        openReviewModal();
+      }
+    }
+
+    function openReviewModal() {
+      if (!pendingReviewContext) return;
+      const listEl = document.getElementById('reviewList');
+      listEl.innerHTML = pendingReviewContext.rows.map((row, idx) => `
+        <div class="review-item ${row.skip ? 'skipped' : ''}" id="rev_item_${idx}">
+          <div class="review-reason">סיבה לבירור: ${escHtml(row.reasons.join(' • '))}</div>
+          <div class="review-grid">
+            <input type="text" id="rev_c_${idx}" value="${escAttr(row.client)}" placeholder="שם לקוח" />
+            <input type="text" id="rev_m_${idx}" value="${escAttr(row.rawMonth)}" placeholder="חודש / סכום" />
+            <div class="review-actions">
+              <button type="button" class="mini-btn skip" onclick="toggleSkipReviewRow(${idx})">${row.skip ? 'בטל דילוג' : 'דלג'}</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('reviewOverlay').classList.add('open');
+    }
+
+    function toggleSkipReviewRow(idx) {
+      if (!pendingReviewContext || !pendingReviewContext.rows[idx]) return;
+      pendingReviewContext.rows[idx].skip = !pendingReviewContext.rows[idx].skip;
+      openReviewModal();
+    }
+
+    function skipAllPendingReview() {
+      pendingReviewContext = null;
+      closeModal('reviewOverlay');
+    }
+
+    function applyAllReviewedRows() {
+      if (!pendingReviewContext) return;
+      const ctx = pendingReviewContext;
+      const nextMap = new Map(ctx.map);
+
+      ctx.rows.forEach((row, idx) => {
+        const oldParsed = parseMonth(row.rawMonth, db.simDate);
+        const oldId = `${row.client}__${oldParsed.key}`;
+        if (row.skip) {
+          nextMap.delete(oldId);
+          return;
+        }
+        const cEl = document.getElementById(`rev_c_${idx}`);
+        const mEl = document.getElementById(`rev_m_${idx}`);
+        const client = cleanText(cEl ? cEl.value : row.client);
+        const rawMonth = cleanText(mEl ? mEl.value : row.rawMonth);
+        if (!client || !rawMonth) return;
+
+        if (oldId !== `${client}__${parseMonth(rawMonth, db.simDate).key}`) {
+          nextMap.delete(oldId);
+        }
+        insertCleanRecord({ client, rawMonth, notes: row.notes }, ctx.defaultTerm, ctx.cleanDefaultArea, nextMap);
+      });
+
+      db.items = Array.from(nextMap.values());
+      pendingReviewContext = null;
+      closeModal('reviewOverlay');
+      refreshDates();
+      saveDb();
+      resetAllFiltersState(false);
+      render();
+      showToast(`עודכן • סה״כ ברשימה: ${db.items.length}`);
     }
 
     document.getElementById('xlsInput').addEventListener('change', async (e) => {
