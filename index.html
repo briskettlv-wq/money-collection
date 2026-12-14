@@ -21,6 +21,8 @@
       --border: #e2e8f0;
       --primary: #2563eb;
       --primary-soft: #eff6ff;
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
       --red: #dc2626;
       --red-soft: #fef2f2;
       --amber: #d97706;
@@ -214,6 +216,39 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
 
+    .area-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .area-choice-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #334155;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .area-choice-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .area-choice-btn.clear-btn {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: #fecaca;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+    }
+
     .search-box {
       width: 100%;
       padding: 10px 14px;
@@ -281,6 +316,7 @@
       border-radius: 999px;
     }
     .pill-month { background: #f1f5f9; color: #334155; }
+    .pill-area { background: #eef2ff; color: #3730a3; }
     .pill-due { background: var(--red-soft); color: var(--red); }
     .pill-wait { background: var(--amber-soft); color: var(--amber); }
     .pill-paid { background: var(--green-soft); color: var(--green); }
@@ -309,6 +345,12 @@
       color: var(--primary);
     }
 
+    .term-chip.net120 {
+      background: var(--purple-soft);
+      border-color: #c4b5fd;
+      color: var(--purple);
+    }
+
     .c-note {
       margin-top: 8px;
       font-size: 0.85rem;
@@ -316,6 +358,24 @@
       background: #f8fafc;
       padding: 6px 10px;
       border-radius: 8px;
+    }
+
+    .card-area-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-area-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
     }
 
     .steps-grid {
@@ -426,6 +486,7 @@
 
     .card-foot {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-top: 10px;
       align-items: center;
@@ -433,6 +494,7 @@
 
     .phone-box {
       flex: 1;
+      min-width: 140px;
       padding: 7px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -551,6 +613,22 @@
       color: var(--muted);
     }
 
+    .ocr-report {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .ocr-report.warn {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+
     .ocr-table {
       width: 100%;
       border-collapse: collapse;
@@ -629,19 +707,28 @@
 
     .profile-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       padding: 9px 0;
       border-bottom: 1px solid var(--border);
     }
 
+    .profile-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
     .profile-row select {
-      padding: 6px 10px;
+      padding: 6px 8px;
       border-radius: 8px;
       border: 1px solid var(--border);
       font-weight: 700;
       font-family: inherit;
+      font-size: 0.82rem;
     }
 
     .toast {
@@ -659,6 +746,9 @@
       display: none;
       z-index: 200;
       white-space: nowrap;
+      max-width: 94vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toast.show { display: block; }
 
@@ -733,13 +823,14 @@
         <button class="seg-btn" data-tab="paid" onclick="setTab('paid')">שולם</button>
         <button class="seg-btn" data-tab="all" onclick="setTab('all')">הכל</button>
       </div>
-      <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, חודש, אמצעי תשלום או הערה..." oninput="render()" />
+      <div class="area-btn-group" id="filterAreaButtons"></div>
+      <input type="text" class="search-box" id="searchBox" placeholder="חיפוש לקוח, אזור, חודש, אמצעי תשלום או הערה..." oninput="render()" />
     </div>
 
     <div class="list" id="cardsList"></div>
 
     <div class="utility-bar">
-      <button class="u-btn" onclick="openProfilesModal()">תנאי תשלום לקוחות</button>
+      <button class="u-btn" onclick="openProfilesModal()">תנאי תשלום ואזורי לקוחות</button>
       <button class="u-btn alert-btn" onclick="enableMobileNotifications()">התראות לנייד (1 לחודש)</button>
       <button class="u-btn" onclick="downloadFirstOfMonthCalendar()">תזכורת 1 לחודש ליומן</button>
       <button class="u-btn excel-export" onclick="exportExcelWithImages()">ייצוא אקסל עם תמונות (.xlsx)</button>
@@ -754,7 +845,8 @@
   <div class="overlay" id="ocrOverlay">
     <div class="sheet">
       <h2>ניתוח טבלה מהתמונה</h2>
-      <p>המערכת חילצה את השורות מהתמונה. ללקוחות שכבר קיימים יישמר תנאי התשלום הקבוע שלהם:</p>
+      <div class="ocr-report" id="ocrReportBox"></div>
+      <p>המערכת חילצה את השורות מהתמונה. ללקוחות שכבר קיימים יישמרו תנאי התשלום והאזור הקבועים שלהם:</p>
       <table class="ocr-table">
         <thead>
           <tr>
@@ -773,7 +865,13 @@
         <select id="ocrTermSelect">
           <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
           <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
+          <option value="NET120">שוטף 120 (התראה ב-1 לחודש הרביעי)</option>
         </select>
+      </div>
+
+      <div class="field">
+        <label>אזור גאוגרפי ברירת מחדל ללקוחות חדשים</label>
+        <div class="area-btn-group" id="ocrAreaButtons"></div>
       </div>
 
       <div class="sheet-actions">
@@ -804,7 +902,12 @@
         <select id="mapTerm">
           <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
           <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
+          <option value="NET120">שוטף 120 (התראה ב-1 לחודש הרביעי)</option>
         </select>
+      </div>
+      <div class="field">
+        <label>אזור גאוגרפי ברירת מחדל ללקוחות חדשים</label>
+        <div class="area-btn-group" id="mapAreaButtons"></div>
       </div>
       <div class="sheet-actions">
         <button class="btn-cancel" onclick="closeModal('xlsOverlay')">ביטול</button>
@@ -826,6 +929,10 @@
         <input type="text" id="addMonth" placeholder="לדוגמה: אוגוסט" />
       </div>
       <div class="field">
+        <label>אזור גאוגרפי קבוע ללקוח</label>
+        <div class="area-btn-group" id="addAreaButtons"></div>
+      </div>
+      <div class="field">
         <label>הערה (אופציונלי)</label>
         <input type="text" id="addNote" placeholder="לדוגמה: ה. בנקאית בתחילת דצמבר" />
       </div>
@@ -834,6 +941,7 @@
         <select id="addTerm">
           <option value="CASH">מזומן (התראה ב-1 לחודש העוקב)</option>
           <option value="NET90">שוטף 90 (התראה ב-1 לחודש השלישי)</option>
+          <option value="NET120">שוטף 120 (התראה ב-1 לחודש הרביעי)</option>
         </select>
       </div>
       <div class="sheet-actions">
@@ -843,11 +951,11 @@
     </div>
   </div>
 
-  <!-- חלון ניהול תנאי תשלום קבועים ללקוחות -->
+  <!-- חלון ניהול תנאי תשלום ואזורי לקוחות -->
   <div class="overlay" id="profilesOverlay" onclick="closeModal('profilesOverlay')">
     <div class="sheet" onclick="event.stopPropagation()">
-      <h2>תנאי תשלום קבועים ללקוחות</h2>
-      <p>הגדר פעם אחת לכל לקוח מזומן או שוטף 90. כל רשומה עתידית שלו תוגדר אוטומטית לפי הבחירה כאן.</p>
+      <h2>תנאי תשלום ואזורי לקוחות</h2>
+      <p>הגדר פעם אחת לכל לקוח תנאי תשלום ואזור גאוגרפי. הפרטים נשמרים לצמיתות גם אחרי איפוס רשימה.</p>
       <div id="profilesList"></div>
       <div class="sheet-actions">
         <button class="btn-save" onclick="closeModal('profilesOverlay')">סגור</button>
@@ -871,6 +979,7 @@
   <script>
     const DB_KEY = 'smart_debt_tracker_v3';
     const FIRST_ALERT_SEEN_KEY = 'smart_debt_first_alert_seen_v1';
+    const REGIONS = ['צפון', 'דרום', 'מרכז', 'ירושלים'];
 
     const MONTHS_MAP = {
       'ינואר': 1, 'פברואר': 2, 'מרץ': 3, 'מרס': 3,
@@ -886,6 +995,30 @@
       { k: 'paid', t: 'שולם' }
     ];
 
+    const TERMS_ORDER = ['CASH', 'NET90', 'NET120'];
+
+    function normalizeRegion(val) {
+      const clean = String(val || '').trim();
+      return REGIONS.includes(clean) ? clean : '';
+    }
+
+    function termLabel(term) {
+      if (term === 'NET120') return 'שוטף 120';
+      if (term === 'NET90') return 'שוטף 90';
+      return 'מזומן';
+    }
+
+    function termCssClass(term) {
+      if (term === 'NET120') return 'net120';
+      if (term === 'NET90') return 'net90';
+      return 'cash';
+    }
+
+    function nextTerm(term) {
+      const idx = TERMS_ORDER.indexOf(term);
+      return TERMS_ORDER[(idx + 1) % TERMS_ORDER.length];
+    }
+
     function todayIso() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -894,8 +1027,15 @@
     let db = {
       simDate: todayIso(),
       tab: 'due',
+      areaFilter: 'ALL',
       profiles: {},
       items: []
+    };
+
+    let draftAreas = {
+      add: '',
+      ocr: '',
+      xls: ''
     };
 
     let xlsHeaders = [];
@@ -905,7 +1045,7 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 3200);
+      setTimeout(() => el.classList.remove('show'), 3600);
     }
 
     function saveDb() {
@@ -921,16 +1061,29 @@
         const raw = localStorage.getItem(DB_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const cleanAreaFilter = parsed.areaFilter === 'ALL' || REGIONS.includes(parsed.areaFilter)
+            ? parsed.areaFilter
+            : 'ALL';
+          const cleanProfiles = {};
+          for (const [k, p] of Object.entries(parsed.profiles || {})) {
+            cleanProfiles[k] = {
+              term: p && p.term ? p.term : 'CASH',
+              phone: p && p.phone ? p.phone : '',
+              area: normalizeRegion(p && p.area)
+            };
+          }
           db = {
             simDate: parsed.simDate || todayIso(),
             tab: parsed.tab || 'due',
-            profiles: parsed.profiles || {},
+            areaFilter: cleanAreaFilter,
+            profiles: cleanProfiles,
             items: parsed.items || []
           };
         } else {
           db = {
             simDate: todayIso(),
             tab: 'due',
+            areaFilter: 'ALL',
             profiles: {},
             items: []
           };
@@ -939,6 +1092,7 @@
         db = {
           simDate: todayIso(),
           tab: 'due',
+          areaFilter: 'ALL',
           profiles: {},
           items: []
         };
@@ -976,7 +1130,7 @@
     function calcAlert(rawMonth, term, refIso) {
       const p = parseMonth(rawMonth, refIso);
       if (!p.valid) return '1970-01-01';
-      const add = term === 'NET90' ? 3 : 1;
+      const add = term === 'NET120' ? 4 : term === 'NET90' ? 3 : 1;
       const total = (p.y * 12 + (p.m - 1)) + add;
       const ty = Math.floor(total / 12);
       const tm = (total % 12) + 1;
@@ -990,7 +1144,7 @@
     }
 
     function makeItem(client, rawMonth, notes) {
-      const prof = db.profiles[client] || { term: 'CASH', phone: '' };
+      const prof = db.profiles[client] || { term: 'CASH', phone: '', area: '' };
       const p = parseMonth(rawMonth, db.simDate);
       return {
         id: `${client.trim()}__${p.key}`,
@@ -1007,7 +1161,7 @@
 
     function refreshDates() {
       db.items = db.items.map(it => {
-        const prof = db.profiles[it.client] || { term: 'CASH', phone: '' };
+        const prof = db.profiles[it.client] || { term: 'CASH', phone: '', area: '' };
         const p = parseMonth(it.rawMonth, db.simDate);
         return {
           ...it,
@@ -1017,13 +1171,12 @@
       });
     }
 
-    // מיון מבוקש:
-    // 1. לקוחות מזומן (CASH) ראשונים למעלה, ואחריהם שוטף 90 (NET90)
-    // 2. בתוך כל קבוצה (ובמיוחד בשוטף 90): קודם מי שחייב מתאריך ישן יותר
     function sortByPaymentPriority(a, b) {
-      const termA = ((db.profiles[a.client] && db.profiles[a.client].term) || 'CASH') === 'CASH' ? 0 : 1;
-      const termB = ((db.profiles[b.client] && db.profiles[b.client].term) || 'CASH') === 'CASH' ? 0 : 1;
-      if (termA !== termB) return termA - termB;
+      const rawTermA = (db.profiles[a.client] && db.profiles[a.client].term) || 'CASH';
+      const rawTermB = (db.profiles[b.client] && db.profiles[b.client].term) || 'CASH';
+      const rankA = rawTermA === 'CASH' ? 0 : rawTermA === 'NET90' ? 1 : 2;
+      const rankB = rawTermB === 'CASH' ? 0 : rawTermB === 'NET90' ? 1 : 2;
+      if (rankA !== rankB) return rankA - rankB;
 
       const pA = parseMonth(a.rawMonth, db.simDate);
       const pB = parseMonth(b.rawMonth, db.simDate);
@@ -1047,6 +1200,43 @@
       render();
     }
 
+    function selectAreaFilter(area) {
+      db.areaFilter = area === 'ALL' || REGIONS.includes(area) ? area : 'ALL';
+      saveDb();
+      render();
+    }
+
+    function renderFilterAreaButtons() {
+      const wrap = document.getElementById('filterAreaButtons');
+      const allBtn = `<button type="button" class="area-choice-btn ${db.areaFilter === 'ALL' ? 'active' : ''}" onclick="selectAreaFilter('ALL')">כל האזורים</button>`;
+      const regBtns = REGIONS.map(r =>
+        `<button type="button" class="area-choice-btn ${db.areaFilter === r ? 'active' : ''}" onclick="selectAreaFilter('${escAttr(r)}')">${r}</button>`
+      ).join('');
+      wrap.innerHTML = allBtn + regBtns;
+    }
+
+    function renderChoiceAreaButtons(containerId, activeArea, onSelectExpr, includeClear = false) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const btns = REGIONS.map(r =>
+        `<button type="button" class="area-choice-btn ${activeArea === r ? 'active' : ''}" onclick="${onSelectExpr}('${escAttr(r)}')">${r}</button>`
+      ).join('');
+      const clearBtn = includeClear && activeArea
+        ? `<button type="button" class="area-choice-btn clear-btn" onclick="${onSelectExpr}('')">✕ נקה</button>`
+        : '';
+      wrap.innerHTML = btns + clearBtn;
+    }
+
+    function setDraftArea(scope, area) {
+      draftAreas[scope] = normalizeRegion(area);
+      const idMap = {
+        add: 'addAreaButtons',
+        ocr: 'ocrAreaButtons',
+        xls: 'mapAreaButtons'
+      };
+      renderChoiceAreaButtons(idMap[scope], draftAreas[scope], `setDraftArea.bind(null, '${scope}')`, true);
+    }
+
     function statusOf(it) {
       if (it.checks.paid) return 'paid';
       if (it.alertDate <= db.simDate) return 'due';
@@ -1055,7 +1245,7 @@
 
     function setClientTerm(client, newTerm) {
       db.profiles[client] = {
-        ...(db.profiles[client] || { phone: '' }),
+        ...(db.profiles[client] || { phone: '', area: '' }),
         term: newTerm
       };
       refreshDates();
@@ -1065,15 +1255,28 @@
 
     function flipTerm(client) {
       const cur = (db.profiles[client] && db.profiles[client].term) || 'CASH';
-      setClientTerm(client, cur === 'CASH' ? 'NET90' : 'CASH');
+      setClientTerm(client, nextTerm(cur));
     }
 
     function setPhone(client, val) {
       db.profiles[client] = {
-        ...(db.profiles[client] || { term: 'CASH' }),
+        ...(db.profiles[client] || { term: 'CASH', area: '' }),
         phone: val.trim()
       };
       saveDb();
+    }
+
+    function setClientArea(client, val) {
+      const norm = normalizeRegion(val);
+      db.profiles[client] = {
+        ...(db.profiles[client] || { term: 'CASH', phone: '' }),
+        area: norm
+      };
+      saveDb();
+      if (document.getElementById('profilesOverlay').classList.contains('open')) {
+        renderProfilesList();
+      }
+      render();
     }
 
     function toggleStep(id, key) {
@@ -1178,7 +1381,9 @@
     }
 
     function render() {
+      renderFilterAreaButtons();
       const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      const selectedArea = db.areaFilter || 'ALL';
       let cDue = 0, cWait = 0, cPaid = 0;
 
       for (const it of db.items) {
@@ -1196,29 +1401,35 @@
         .filter(it => {
           const st = statusOf(it);
           if (db.tab !== 'all' && st !== db.tab) return false;
+          const prof = db.profiles[it.client] || { term: 'CASH', phone: '', area: '' };
+          const clientArea = normalizeRegion(prof.area);
+          if (selectedArea !== 'ALL' && clientArea !== selectedArea) return false;
           if (!q) return true;
           const methodText = it.paymentMethod === 'CHECK' ? 'שיק' : it.paymentMethod === 'TRANSFER' ? 'העברה בנקאית' : '';
           return (
             it.client.toLowerCase().includes(q) ||
             it.displayMonth.toLowerCase().includes(q) ||
             it.notes.toLowerCase().includes(q) ||
-            methodText.includes(q)
+            clientArea.toLowerCase().includes(q) ||
+            methodText.includes(q) ||
+            termLabel(prof.term || 'CASH').includes(q)
           );
         })
         .sort(sortByPaymentPriority);
 
       const el = document.getElementById('cardsList');
       if (!list.length) {
-        el.innerHTML = `<div class="empty">אין רשומות להצגה בלשונית זו.<br/>לחץ למעלה על <b>סריקת תמונה (OCR)</b> או <b>ייבוא אקסל</b> כדי להוסיף נתונים.</div>`;
+        el.innerHTML = `<div class="empty">אין רשומות להצגה בלשונית/אזור זה.<br/>לחץ למעלה על <b>סריקת תמונה (OCR)</b> או <b>ייבוא אקסל</b> כדי להוסיף נתונים.</div>`;
         return;
       }
 
       el.innerHTML = list.map(it => {
         const st = statusOf(it);
-        const prof = db.profiles[it.client] || { term: 'CASH', phone: '' };
-        const isNet90 = prof.term === 'NET90';
-        const termText = isNet90 ? 'שוטף 90 ↻' : 'מזומן ↻';
+        const prof = db.profiles[it.client] || { term: 'CASH', phone: '', area: '' };
+        const term = prof.term || 'CASH';
+        const termText = `${termLabel(term)} ↻`;
         const method = it.paymentMethod || 'NONE';
+        const areaVal = normalizeRegion(prof.area);
 
         const pill = st === 'paid'
           ? `<span class="pill pill-paid">שולם</span>`
@@ -1226,10 +1437,20 @@
             ? `<span class="pill pill-due">לגבייה • ${fmtIl(it.alertDate)}</span>`
             : `<span class="pill pill-wait">בהמתנה • ${fmtIl(it.alertDate)}</span>`;
 
+        const areaPill = areaVal
+          ? `<span class="pill pill-area">אזור: ${escHtml(areaVal)}</span>`
+          : '';
+
         const stepsHtml = STEPS.map(s => {
           const on = !!it.checks[s.k];
           return `<button class="step-btn ${on ? 'on' : ''}" onclick="toggleStep('${escAttr(it.id)}','${s.k}')">${on ? '✓ ' : ''}${s.t}</button>`;
         }).join('');
+
+        const areaButtonsHtml = REGIONS.map(r =>
+          `<button type="button" class="area-choice-btn ${areaVal === r ? 'active' : ''}" onclick="setClientArea('${escAttr(it.client)}', '${escAttr(r)}')">${r}</button>`
+        ).join('') + (areaVal
+          ? `<button type="button" class="area-choice-btn clear-btn" onclick="setClientArea('${escAttr(it.client)}', '')">✕</button>`
+          : '');
 
         const safeDomId = 'proof_' + it.id.replace(/[^a-zA-Z0-9\u0590-\u05FF]/g, '_');
         const uploadLabel = method === 'TRANSFER' ? 'העלה טופס העברה' : 'צלם / העלה שיק';
@@ -1241,12 +1462,17 @@
                 <div class="c-name">${escHtml(it.client)}</div>
                 <div class="c-meta">
                   <span class="pill pill-month">${escHtml(it.displayMonth)}</span>
+                  ${areaPill}
                   ${pill}
                 </div>
               </div>
-              <button class="term-chip ${isNet90 ? 'net90' : 'cash'}" onclick="flipTerm('${escAttr(it.client)}')">${termText}</button>
+              <button class="term-chip ${termCssClass(term)}" onclick="flipTerm('${escAttr(it.client)}')">${termText}</button>
             </div>
             ${it.notes ? `<div class="c-note">${escHtml(it.notes)}</div>` : ''}
+            <div class="card-area-bar">
+              <span class="card-area-label">אזור:</span>
+              <div class="area-btn-group">${areaButtonsHtml}</div>
+            </div>
             <div class="steps-grid">${stepsHtml}</div>
 
             <div class="proof-box">
@@ -1277,8 +1503,9 @@
       }).join('');
     }
 
-    function mergeRecords(records, defaultTerm) {
+    function mergeRecords(records, defaultTerm, defaultArea) {
       const map = new Map(db.items.map(x => [x.id, x]));
+      const cleanDefaultArea = normalizeRegion(defaultArea);
       let added = 0, skipped = 0;
 
       for (const r of records) {
@@ -1288,7 +1515,9 @@
         if (!client || !rawMonth) continue;
 
         if (!db.profiles[client]) {
-          db.profiles[client] = { term: defaultTerm, phone: '' };
+          db.profiles[client] = { term: defaultTerm, phone: '', area: cleanDefaultArea };
+        } else if (cleanDefaultArea && !normalizeRegion(db.profiles[client].area)) {
+          db.profiles[client].area = cleanDefaultArea;
         }
         const item = makeItem(client, rawMonth, notes);
         if (map.has(item.id)) {
@@ -1335,13 +1564,13 @@
           }
         }
         let note = '';
-        const nMatch = rest.match(/(ה\.\s*בנקאית.*|בינואר.*|בדצמבר.*|בפברואר.*)/);
+        const nMatch = rest.match(/(ה\.\s*בנקאית.*|בינואר.*|בדצמבר.*|בפברואר.*|יש לסדר.*|ת\.\s*מזומן.*)/);
         if (nMatch) {
           note = nMatch[0].trim();
           rest = rest.replace(nMatch[0], '').replace(/\s+/g, ' ').trim();
         }
-        if (rest || month) {
-          rows.push({ client: rest, month, note });
+        if (line.length > 1) {
+          rows.push({ client: rest || line, month, note });
         }
       }
       return rows.length ? rows : [{ client: '', month: '', note: '' }];
@@ -1359,6 +1588,38 @@
       tbody.appendChild(tr);
     }
 
+    function loadHtmlImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+    }
+
+    function sliceCanvasToDataUrl(img, sy, sh, overlap = 45) {
+      const startY = Math.max(0, sy - overlap);
+      const endY = Math.min(img.naturalHeight, sy + sh + overlap);
+      const cropH = Math.max(1, endY - startY);
+      const scale = img.naturalWidth > 1800 ? 1800 / img.naturalWidth : 1;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(cropH * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, startY, img.naturalWidth, cropH, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', 0.88);
+    }
+
     async function processImageFile(file) {
       if (!file) return;
       const st = document.getElementById('statusLine');
@@ -1367,14 +1628,81 @@
       showToast('סורק את התמונה...');
 
       try {
-        const res = await Tesseract.recognize(file, 'heb');
-        const rows = parseOcrTextToRows(res.data && res.data.text);
+        const img = await loadHtmlImage(file);
+        const w = img.naturalWidth || img.width || 0;
+        const h = img.naturalHeight || img.height || 0;
+        if (!w || !h) {
+          alert('לא הצלחתי לטעון את התמונה או שהקובץ ריק.');
+          return;
+        }
+
+        const expectedMinRows = h > 1100 ? Math.floor(h / 68) : 0;
+        const isLongImage = h > 1350;
+
+        let combinedText = '';
+        let usedSlices = false;
+
+        if (!isLongImage) {
+          const singleRes = await Tesseract.recognize(file, 'heb');
+          combinedText = (singleRes.data && singleRes.data.text) || '';
+          const quickRows = parseOcrTextToRows(combinedText);
+          const seemsUnclear = !combinedText.trim() || quickRows.length <= 2 || (expectedMinRows > 5 && quickRows.length < expectedMinRows * 0.65);
+
+          if (seemsUnclear && h > 500) {
+            usedSlices = true;
+            const sliceH = Math.max(450, Math.floor(h / 2));
+            const parts = [];
+            for (let y = 0; y < h; y += sliceH) {
+              const partUrl = sliceCanvasToDataUrl(img, y, Math.min(sliceH, h - y), 40);
+              const partRes = await Tesseract.recognize(partUrl, 'heb');
+              if (partRes.data && partRes.data.text) parts.push(partRes.data.text);
+            }
+            combinedText = parts.join('\n');
+          }
+        } else {
+          usedSlices = true;
+          const sliceHeight = 650;
+          const totalSlices = Math.ceil(h / sliceHeight);
+          const parts = [];
+          for (let i = 0; i < totalSlices; i++) {
+            const sy = i * sliceHeight;
+            const sh = Math.min(sliceHeight, h - sy);
+            st.textContent = `סורק תמונה ארוכה — חלק ${i + 1} מתוך ${totalSlices}...`;
+            const sliceUrl = sliceCanvasToDataUrl(img, sy, sh, 45);
+            const sliceRes = await Tesseract.recognize(sliceUrl, 'heb');
+            if (sliceRes.data && sliceRes.data.text) parts.push(sliceRes.data.text);
+          }
+          combinedText = parts.join('\n');
+        }
+
+        const rows = parseOcrTextToRows(combinedText);
         const tbody = document.getElementById('ocrTbody');
         tbody.innerHTML = '';
         rows.forEach(r => addOcrRow(r.client, r.month, r.note));
+
+        const reportEl = document.getElementById('ocrReportBox');
+        reportEl.classList.remove('warn');
+
+        if (!combinedText.trim() || rows.length === 0) {
+          reportEl.classList.add('warn');
+          reportEl.textContent = 'אזהרה: לא זוהו שורות ברורות בתמונה. ניתן להוסיף שורות ידנית למטה או לצלם שוב.';
+          showToast('לא זוהו שורות בתמונה — בדוק ידנית או צלם מחדש');
+        } else if (expectedMinRows > 5 && rows.length < expectedMinRows * 0.65) {
+          reportEl.classList.add('warn');
+          reportEl.textContent = `אזהרה: זוהו ${rows.length} שורות בלבד בתמונה ארוכה (${usedSlices ? 'גם לאחר פיצול אוטומטי' : ''}). ייתכן שחלק מהלקוחות לא נקראו — בדוק והשלם למטה.`;
+          showToast(`אזהרה: זוהו רק ${rows.length} שורות — ייתכן שחלק לא נסרקו`);
+        } else {
+          reportEl.textContent = usedSlices
+            ? `נסרקו ${rows.length} שורות (התמונה פוצלה אוטומטית לקריאה ברורה).`
+            : `נסרקו ${rows.length} שורות מהתמונה.`;
+          showToast(`נסרקו ${rows.length} שורות — בדוק לפני ההוספה`);
+        }
+
+        draftAreas.ocr = normalizeRegion(db.areaFilter);
+        renderChoiceAreaButtons('ocrAreaButtons', draftAreas.ocr, "setDraftArea.bind(null, 'ocr')", true);
         document.getElementById('ocrOverlay').classList.add('open');
       } catch (e) {
-        alert('לא הצלחתי לקרוא את התמונה. בדוק חיבור אינטרנט או נסה תמונה ברורה יותר.');
+        alert('שגיאה בטעינה או בסריקה של התמונה. נסה להעלות שוב או לצלם מחדש.');
       } finally {
         st.textContent = old;
       }
@@ -1394,8 +1722,9 @@
         notes: tr.querySelector('.ocr-n').value
       }));
       const term = document.getElementById('ocrTermSelect').value;
+      const area = draftAreas.ocr;
       closeModal('ocrOverlay');
-      mergeRecords(records, term);
+      mergeRecords(records, term, area);
     }
 
     document.getElementById('xlsInput').addEventListener('change', async (e) => {
@@ -1427,6 +1756,8 @@
       if (mi >= 0) document.getElementById('mapMonth').value = String(mi);
       document.getElementById('mapNotes').value = ni >= 0 ? String(ni) : '-1';
 
+      draftAreas.xls = normalizeRegion(db.areaFilter);
+      renderChoiceAreaButtons('mapAreaButtons', draftAreas.xls, "setDraftArea.bind(null, 'xls')", true);
       document.getElementById('xlsOverlay').classList.add('open');
     });
 
@@ -1435,18 +1766,21 @@
       const mi = parseInt(document.getElementById('mapMonth').value, 10);
       const ni = parseInt(document.getElementById('mapNotes').value, 10);
       const term = document.getElementById('mapTerm').value;
+      const area = draftAreas.xls;
       const records = xlsRows.map(r => ({
         client: r[ci],
         rawMonth: r[mi],
         notes: ni >= 0 ? r[ni] : ''
       }));
       closeModal('xlsOverlay');
-      mergeRecords(records, term);
+      mergeRecords(records, term, area);
     }
 
     function openAddModal() {
       document.getElementById('addClient').value = '';
       document.getElementById('addMonth').value = '';
+      draftAreas.add = normalizeRegion(db.areaFilter);
+      renderChoiceAreaButtons('addAreaButtons', draftAreas.add, "setDraftArea.bind(null, 'add')", true);
       document.getElementById('addNote').value = '';
       document.getElementById('addTerm').value = 'CASH';
       document.getElementById('addOverlay').classList.add('open');
@@ -1454,14 +1788,20 @@
 
     function onAddClientInput() {
       const c = document.getElementById('addClient').value.trim();
-      if (c && db.profiles[c] && db.profiles[c].term) {
-        document.getElementById('addTerm').value = db.profiles[c].term;
+      if (c && db.profiles[c]) {
+        if (db.profiles[c].term) document.getElementById('addTerm').value = db.profiles[c].term;
+        const savedArea = normalizeRegion(db.profiles[c].area);
+        if (savedArea) {
+          draftAreas.add = savedArea;
+          renderChoiceAreaButtons('addAreaButtons', draftAreas.add, "setDraftArea.bind(null, 'add')", true);
+        }
       }
     }
 
     function confirmManualAdd() {
       const client = document.getElementById('addClient').value.trim();
       const rawMonth = document.getElementById('addMonth').value.trim();
+      const area = normalizeRegion(draftAreas.add);
       const notes = document.getElementById('addNote').value.trim();
       const term = document.getElementById('addTerm').value;
       if (!client || !rawMonth) {
@@ -1469,14 +1809,15 @@
         return;
       }
       db.profiles[client] = {
-        ...(db.profiles[client] || { phone: '' }),
-        term
+        ...(db.profiles[client] || { phone: '', area: '' }),
+        term,
+        area: area || normalizeRegion(db.profiles[client] && db.profiles[client].area)
       };
       closeModal('addOverlay');
-      mergeRecords([{ client, rawMonth, notes }], term);
+      mergeRecords([{ client, rawMonth, notes }], term, area);
     }
 
-    function openProfilesModal() {
+    function renderProfilesList() {
       const container = document.getElementById('profilesList');
       const allClients = Array.from(new Set([
         ...Object.keys(db.profiles),
@@ -1485,20 +1826,37 @@
 
       if (!allClients.length) {
         container.innerHTML = '<div style="color:var(--muted); padding:10px 0;">עדיין לא נוספו לקוחות.</div>';
-      } else {
-        container.innerHTML = allClients.map(c => {
-          const t = (db.profiles[c] && db.profiles[c].term) || 'CASH';
-          return `
-            <div class="profile-row">
-              <strong>${escHtml(c)}</strong>
+        return;
+      }
+
+      container.innerHTML = allClients.map(c => {
+        const prof = db.profiles[c] || { term: 'CASH', area: '' };
+        const t = prof.term || 'CASH';
+        const a = normalizeRegion(prof.area);
+        const regBtns = REGIONS.map(r =>
+          `<button type="button" class="area-choice-btn ${a === r ? 'active' : ''}" onclick="setClientArea('${escAttr(c)}', '${escAttr(r)}')">${r}</button>`
+        ).join('') + (a
+          ? `<button type="button" class="area-choice-btn clear-btn" onclick="setClientArea('${escAttr(c)}', '')">✕</button>`
+          : '');
+
+        return `
+          <div class="profile-row">
+            <strong>${escHtml(c)}</strong>
+            <div class="profile-controls">
+              <div class="area-btn-group">${regBtns}</div>
               <select onchange="setClientTerm('${escAttr(c)}', this.value)">
                 <option value="CASH" ${t === 'CASH' ? 'selected' : ''}>מזומן</option>
                 <option value="NET90" ${t === 'NET90' ? 'selected' : ''}>שוטף 90</option>
+                <option value="NET120" ${t === 'NET120' ? 'selected' : ''}>שוטף 120</option>
               </select>
             </div>
-          `;
-        }).join('');
-      }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProfilesModal() {
+      renderProfilesList();
       document.getElementById('profilesOverlay').classList.add('open');
     }
 
@@ -1520,6 +1878,7 @@
 
       sheet.columns = [
         { header: 'שם לקוח', key: 'client', width: 22 },
+        { header: 'אזור', key: 'area', width: 16 },
         { header: 'חודש', key: 'month', width: 16 },
         { header: 'תנאי תשלום', key: 'term', width: 14 },
         { header: 'סטטוס', key: 'status', width: 14 },
@@ -1542,7 +1901,7 @@
 
       for (let i = 0; i < sortedItems.length; i++) {
         const it = sortedItems[i];
-        const prof = db.profiles[it.client] || { term: 'CASH' };
+        const prof = db.profiles[it.client] || { term: 'CASH', area: '' };
         const st = statusOf(it);
         const stLabel = st === 'paid' ? 'שולם' : st === 'due' ? 'דורש גבייה' : 'בהמתנה';
         const methodLabel = it.paymentMethod === 'CHECK'
@@ -1554,8 +1913,9 @@
         const rowIndex = i + 2;
         const row = sheet.addRow({
           client: it.client,
+          area: normalizeRegion(prof.area),
           month: it.displayMonth,
-          term: prof.term === 'NET90' ? 'שוטף 90' : 'מזומן',
+          term: termLabel(prof.term || 'CASH'),
           status: stLabel,
           alertDate: fmtIl(it.alertDate),
           notes: it.notes || '',
@@ -1573,7 +1933,7 @@
             extension: ext
           });
           sheet.addImage(imageId, {
-            tl: { col: 7.1, row: rowIndex - 0.9 },
+            tl: { col: 8.1, row: rowIndex - 0.9 },
             ext: { width: 135, height: 115 }
           });
         } else {
@@ -1594,7 +1954,6 @@
       showToast('קובץ האקסל עם התמונות ירד בהצלחה');
     }
 
-    // התראות לנייד ב-1 לחודש
     function checkMonthlyAlert(forceNotify) {
       const dueItems = db.items.filter(it => statusOf(it) === 'due').sort(sortByPaymentPriority);
       const isFirstDay = db.simDate.endsWith('-01') || new Date().getDate() === 1;
@@ -1603,10 +1962,12 @@
 
       if (isFirstDay || dueItems.length > 0) {
         const cashDue = dueItems.filter(it => ((db.profiles[it.client] && db.profiles[it.client].term) || 'CASH') === 'CASH').length;
-        const net90Due = dueItems.length - cashDue;
+        const net90Due = dueItems.filter(it => ((db.profiles[it.client] && db.profiles[it.client].term) || 'CASH') === 'NET90').length;
+        const net120Due = dueItems.filter(it => ((db.profiles[it.client] && db.profiles[it.client].term) || 'CASH') === 'NET120').length;
+        const summaryParts = `${cashDue} מזומן, ${net90Due} שוטף 90, ${net120Due} שוטף 120`;
         textEl.textContent = isFirstDay
-          ? `1 לחודש — התראת גבייה: ${dueItems.length} רשומות לגבייה (${cashDue} מזומן, ${net90Due} שוטף 90).`
-          : `ממתינים לגבייה: ${dueItems.length} רשומות (${cashDue} מזומן, ${net90Due} שוטף 90).`;
+          ? `1 לחודש — התראת גבייה: ${dueItems.length} רשומות לגבייה (${summaryParts}).`
+          : `ממתינים לגבייה: ${dueItems.length} רשומות (${summaryParts}).`;
         banner.classList.add('show');
       } else {
         banner.classList.remove('show');
@@ -1637,7 +1998,7 @@
     function sendMobileNotification(dueCount) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const body = dueCount > 0
-        ? `הגיע ה-1 לחודש: יש ${dueCount} לקוחות הממתינים לגבייה (מזומן תחילה, ולאחר מכן שוטף 90).`
+        ? `הגיע ה-1 לחודש: יש ${dueCount} לקוחות הממתינים לגבייה (מזומן תחילה, ולאחר מכן שוטף 90 ושוטף 120).`
         : 'הגיע ה-1 לחודש — היכנס למעקב גבייה חכם לבדיקת יתרות.';
       try {
         if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -1675,7 +2036,7 @@
         `DTEND:${dtEnd}`,
         'RRULE:FREQ=MONTHLY;BYMONTHDAY=1',
         'SUMMARY:התראת גבייה חודשית (1 לחודש)',
-        'DESCRIPTION:בדיקת לקוחות מזומן ושוטף 90 באפליקציית מעקב גבייה חכם.',
+        'DESCRIPTION:בדיקת לקוחות מזומן, שוטף 90 ושוטף 120 באפליקציית מעקב גבייה חכם.',
         'END:VEVENT',
         'END:VCALENDAR'
       ].join('\r\n');
@@ -1706,10 +2067,22 @@
       if (!f) return;
       try {
         const parsed = JSON.parse(await f.text());
+        const cleanAreaFilter = parsed.areaFilter === 'ALL' || REGIONS.includes(parsed.areaFilter)
+          ? parsed.areaFilter
+          : 'ALL';
+        const cleanProfiles = {};
+        for (const [k, p] of Object.entries(parsed.profiles || {})) {
+          cleanProfiles[k] = {
+            term: p && p.term ? p.term : 'CASH',
+            phone: p && p.phone ? p.phone : '',
+            area: normalizeRegion(p && p.area)
+          };
+        }
         db = {
           simDate: parsed.simDate || todayIso(),
           tab: parsed.tab || 'due',
-          profiles: parsed.profiles || {},
+          areaFilter: cleanAreaFilter,
+          profiles: cleanProfiles,
           items: parsed.items || []
         };
         document.getElementById('simDateInput').value = db.simDate;
@@ -1723,12 +2096,11 @@
     });
 
     function cleanReset() {
-      if (!confirm('לאפס את כל הנתונים ולהתחיל דף ריק לשכפול?')) return;
-      db.profiles = {};
+      if (!confirm('לאפס את רשימת הגבייה ולהתחיל דף ריק לשכפול? (תנאי התשלום והאזורים של הלקוחות יישמרו)')) return;
       db.items = [];
       saveDb();
       render();
-      showToast('האפליקציה אופסה לדף נקי');
+      showToast('הרשימה אופסה; תנאי התשלום והאזורים נשמרו');
     }
 
     function escHtml(s) {
