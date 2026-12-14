@@ -1974,14 +1974,7 @@
     function isNoiseOrHeaderLine(line) {
       const clean = String(line || '').trim();
       if (!clean || clean.length < 2) return true;
-      if (
-        clean.includes('שם לקוח') ||
-        clean.includes('חודש') ||
-        clean.includes('הערות') ||
-        clean.includes('הערת') ||
-        clean === 'לקוח' ||
-        clean === 'שם'
-      ) return true;
+      if (clean.includes('שם לקוח') || clean === 'חודש' || clean === 'הערות' || clean.includes('הערות')) return true;
       const hebChars = (clean.match(/[\u0590-\u05FF]/g) || []).length;
       if (hebChars < 2) return true;
       return false;
@@ -2105,28 +2098,29 @@
       });
     }
 
-    // הפרדה חדה של טקסט כהה על רקע לבן כך שרקעים צבעוניים/אדומים ושוליים לא יבלבלו את ה-OCR
     function enhanceContrastForOcr(ctx, width, height) {
       const imgData = ctx.getImageData(0, 0, width, height);
       const data = imgData.data;
+      const contrast = 1.45;
+      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
 
       for (let i = 0; i < data.length; i += 4) {
         const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-        const val = lum > 138 ? 255 : 0;
-        data[i] = val;
-        data[i + 1] = val;
-        data[i + 2] = val;
+        const boosted = Math.max(0, Math.min(255, factor * (lum - 128) + 128));
+        const finalVal = boosted > 155 ? 255 : Math.round(boosted);
+        data[i] = finalVal;
+        data[i + 1] = finalVal;
+        data[i + 2] = finalVal;
       }
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // חיתוך מ-0 עד ~78% מרוחב התמונה שומר את החלק הימני והאמצעי (שם לקוח + חודש) ומסיר את עמודת "הערות" השמאלית
     function sliceCanvasToDataUrl(img, sy, sh, overlap = 85, cropNotesColumn = true) {
       const startY = Math.max(0, sy - overlap);
       const endY = Math.min(img.naturalHeight, sy + sh + overlap);
       const cropH = Math.max(1, endY - startY);
-      const sourceX = 0;
-      const sourceW = cropNotesColumn ? Math.max(1, Math.round(img.naturalWidth * 0.78)) : img.naturalWidth;
+      const sourceX = cropNotesColumn ? Math.max(0, Math.round(img.naturalWidth * 0.22)) : 0;
+      const sourceW = Math.max(1, img.naturalWidth - sourceX);
       const scale = sourceW > 1800 ? 1800 / sourceW : 1;
 
       const canvas = document.createElement('canvas');
@@ -2144,8 +2138,8 @@
       if (!file) return;
       const st = document.getElementById('statusLine');
       const old = st.textContent;
-      st.textContent = 'מנקה צבעים, מסיר עמודת הערות וסורק תמונה בעברית (OCR)...';
-      showToast('מנקה צבעים והערות וסורק...');
+      st.textContent = 'מסיר עמודת הערות וסורק תמונה בעברית (OCR)...';
+      showToast('מסיר עמודת הערות וסורק...');
 
       try {
         const img = await loadHtmlImage(file);
@@ -2641,6 +2635,3 @@
   </script>
 </body>
 </html>
-```[cite: 1, 2, 3]
-
-אחרי שתדביק את הקוד ב-`index.html` ב-GitHub ותבצע רענון, נסה להעלות שוב את הטבלה הצבעונית עם השוליים ובדוק אם השמות והחודשים מתקבלים בצורה נקייה[cite: 2, 3].
